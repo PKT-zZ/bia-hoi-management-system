@@ -1,0 +1,32 @@
+% !TeX program = xelatex
+\documentclass[12pt,a4paper]{article}
+\input{config/metadata}
+\input{config/preamble}
+
+\begin{document}
+\input{frontmatter/cover}
+
+\pagenumbering{roman}
+\input{frontmatter/acknowledgements}
+\clearpage
+\tableofcontents
+\clearpage
+\ReportListOfFigures
+\ReportListOfTables
+
+\pagenumbering{arabic}
+\input{chapters/01_gioi_thieu}
+\input{chapters/02_yeu_cau}
+\input{chapters/03_phan_tich_thiet_ke}
+\input{chapters/04_cai_dat_kiem_thu}
+\input{chapters/05_danh_gia}
+\input{chapters/06_ket_luan}
+
+\clearpage
+\phantomsection\addcontentsline{toc}{section}{Tài liệu tham khảo}
+\input{references}
+
+\appendix
+\input{appendices/ho_so_mo_hinh}
+\input{appendices/huong_dan_tai_lap}
+\end{document}

@@ -1,0 +1,32 @@
+@startuml
+skinparam defaultFontName Arial
+skinparam shadowing false
+title NV02: Đặt bàn và nhận khách
+actor "Khách" as Guest
+actor "Phục vụ" as Waiter
+boundary "Cổng khách / POS" as UI
+control "tables_shifts" as API
+entity "Bàn, phiếu đặt, đơn" as Entities
+Guest -> UI : Đặt bàn, số khách và giờ hẹn
+UI -> API : Tạo phiếu đặt
+API -> Entities : Kiểm tra bàn trống, sức chứa và giờ tương lai
+alt Bàn hoặc dữ liệu không hợp lệ
+  API --> UI : Trả lỗi và giữ nguyên bàn
+else Có thể giữ chỗ
+  API -> Entities : Reservation CONFIRMED; bàn RESERVED
+  API --> UI : Phiếu của khách
+end
+Waiter -> UI : Nhận khách theo phiếu
+UI -> API : Chọn đúng bàn và mã phiếu
+API -> Entities : Kiểm tra phiếu, bàn và phiên còn mở
+alt Phiếu không khớp hoặc bàn đã có phiên
+  API --> UI : Từ chối nhận khách
+else Hợp lệ
+  API -> Entities : CHECKED_IN; tạo Order với khách trên phiếu
+  API --> UI : Bàn OCCUPIED và mã đơn
+end
+note over Guest,API
+  Cổng khách chỉ nhận phiếu của tài khoản đăng nhập.
+  Khi mô phỏng chọn bàn trống, đơn gắn tài khoản đang dùng.
+end note
+@enduml

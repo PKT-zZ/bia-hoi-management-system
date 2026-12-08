@@ -1,0 +1,30 @@
+@startuml
+skinparam defaultFontName Arial
+skinparam shadowing false
+title NV04 và NV09: Gọi món nhiều lượt và phân trạm
+actor "Khách / Phục vụ" as User
+boundary "Cổng khách / POS" as UI
+control "orders + order_service" as Order
+control "inventory_service" as Stock
+entity "Order, OrderItem, Invoice" as Data
+boundary "KDS Bếp / Quầy" as KDS
+User -> UI : Gửi giỏ món
+UI -> Order : Mã đơn, món, số lượng, ghi chú
+Order -> Data : Kiểm tra quyền trên đơn và trạng thái
+alt Sai quyền hoặc đơn đã thu / đóng
+  Order --> UI : Từ chối gửi
+else Đơn còn phục vụ
+  Order -> Stock : Kiểm tra và trừ theo RecipeItem
+  alt Thiếu nguyên liệu hoặc món tạm hết
+    Order --> UI : Từ chối toàn lượt và hoàn tác
+  else Giỏ hợp lệ
+    Order -> Data : Gắn lượt mới, lưu dòng món với giá bán hiện hành
+    opt Đơn đang chờ thu
+      Order -> Data : Invoice STALE; mở lại đơn và bàn
+    end
+    Order --> UI : Tạm tính từ các dòng món
+    KDS -> Order : Polling các dòng theo trạm
+    Order --> KDS : Dòng KITCHEN hoặc BAR có số lượt
+  end
+end
+@enduml

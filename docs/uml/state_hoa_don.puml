@@ -1,0 +1,17 @@
+@startuml
+skinparam defaultFontName Arial
+skinparam shadowing false
+hide empty description
+title Vòng đời hóa đơn (Invoice)
+[*] --> PENDING : lập [món đủ điều kiện]
+PENDING --> STALE : sửa dữ liệu làm thay đổi lần chốt
+STALE --> PENDING : lập lại [món đủ điều kiện]
+PENDING --> PAID : xác nhận [khớp đơn, chưa thu, có ca]
+note right of STALE
+  Chờ lập lại. Giữ mã hóa đơn.
+  Khóa thu, áp mã và xuất PDF.
+end note
+note right of PAID
+  Đơn được khóa chỉnh sửa.
+end note
+@enduml

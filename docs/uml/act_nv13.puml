@@ -1,0 +1,22 @@
+@startuml
+skinparam defaultFontName Arial
+skinparam shadowing false
+title NV13: Kiểm tra đủ món và lập hóa đơn
+|Khách / Phục vụ / Thu ngân|
+start
+:Yêu cầu lập hoặc lập lại hóa đơn;
+|Hệ thống|
+if (Đúng quyền và đơn còn chỉnh sửa được?) then (Có)
+  if (Có món SERVED và các dòng còn lại đã hủy?) then (Có)
+    :Tính tạm tính, ưu đãi và bồi hoàn đã duyệt;
+    :Lưu Invoice PENDING cùng mã hóa đơn;
+    :Chuyển đơn BILL_REQUESTED và bàn PAYING;
+    :Thông báo thu ngân;
+  else (Không)
+    :Yêu cầu phục vụ hoặc xử lý các món còn vướng;
+  endif
+else (Không)
+  :Từ chối lập hóa đơn;
+endif
+stop
+@enduml

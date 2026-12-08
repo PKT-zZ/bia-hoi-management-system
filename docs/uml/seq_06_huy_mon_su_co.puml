@@ -1,0 +1,38 @@
+@startuml
+skinparam defaultFontName Arial
+skinparam shadowing false
+title NV10 và NV11: Hủy món và giải quyết bồi hoàn
+actor "Phục vụ / Khách" as User
+actor "Quản lý / Chủ quán" as Manager
+boundary "POS / Cổng khách" as UI
+control "orders + order_service" as API
+entity "OrderItem, IssueReport, Invoice" as Data
+control "inventory_service" as Stock
+User -> UI : Yêu cầu hủy món
+UI -> API : Dòng món và lý do
+API -> Data : Kiểm tra chủ đơn và trạng thái đơn
+alt Đơn đã thanh toán / đóng hoặc khách không sở hữu
+  API --> UI : Từ chối
+else Món còn ORDERED
+  API -> Stock : Hoàn định lượng
+  API -> Data : CANCELLED, ghi nhật ký hủy trực tiếp
+else Món UNAVAILABLE
+  API -> Data : CANCELLED, giữ nguyên tồn đã giải phóng khi báo hết
+else Món PREPARING, READY hoặc SERVED
+  API --> UI : Yêu cầu người có quyền duyệt
+  Manager -> UI : Duyệt ngoại lệ trên đơn còn mở
+  UI -> API : Hủy với tài khoản có quyền
+  API -> Data : CANCELLED, giữ nguyên kho, ghi người duyệt
+else Món đã hủy
+  API --> UI : Từ chối hủy lại
+end
+opt Hủy hợp lệ trên đơn đang chờ thu
+  API -> Data : Hóa đơn STALE, mở lại đơn và bàn
+end
+opt Quản lý giải quyết sự cố có thay đổi bồi hoàn
+  Manager -> UI : Nhập phương án bồi hoàn
+  UI -> API : Cập nhật sự cố
+  API -> Data : Kiểm tra quyền và đơn; lưu quyết định
+  API -> Data : Nếu thay đổi khoản giảm, đánh dấu hóa đơn STALE
+end
+@enduml

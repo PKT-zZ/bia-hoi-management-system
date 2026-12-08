@@ -1,0 +1,81 @@
+@startuml
+skinparam defaultFontName Arial
+skinparam shadowing false
+!pragma layout smetana
+top to bottom direction
+skinparam packageStyle rectangle
+skinparam nodesep 16
+skinparam ranksep 24
+actor "Khách hàng" as Customer
+actor "Phục vụ" as Waiter
+actor "Bếp / Quầy" as Kitchen
+actor "Thu ngân" as Cashier
+actor "Quản lý" as Manager
+actor "Chủ quán" as Owner
+
+rectangle "Quản lý và phục vụ quán bia hơi" {
+  rectangle "Phục vụ tại bàn" {
+    usecase "Đặt bàn và nhận khách\nNV02" as Reserve
+    usecase "Gọi món theo lượt\nNV03–04, NV09" as Order
+    usecase "Chế biến và báo hết\nNV05–06" as KDS
+    usecase "Phục vụ và điều phối\nNV07, NV12" as Service
+    usecase "Gửi / xử lý yêu cầu hỗ trợ\nNV08" as Help
+    usecase "Hủy món theo trạng thái\nNV10" as Cancel
+    usecase "Duyệt hủy ngoại lệ và bồi hoàn\nNV10–11" as Exception
+    usecase "Kết thúc phục vụ và dọn bàn\nNV15–16" as Close
+  }
+  rectangle "Hóa đơn và ca" {
+    usecase "Lập hoặc lập lại hóa đơn\nNV13" as Bill
+    usecase "Xác nhận thu tiền\nNV14" as Pay
+    usecase "Xem và tải hóa đơn PDF" as PDF
+    usecase "Nhận ca và bàn giao\nNV01, NV17" as Shifts
+  }
+  rectangle "Quản trị" {
+    usecase "Phân ca và phân bàn\nNV01" as Assign
+    usecase "Quản lý tài khoản" as Accounts
+    usecase "Quản lý thực đơn, kho, ưu đãi" as Catalog
+    usecase "Xem báo cáo vận hành" as Operation
+    usecase "Xem giá vốn và lợi nhuận ước tính" as Finance
+  }
+  Reserve -[hidden]down-> Order
+  Order -[hidden]down-> KDS
+  KDS -[hidden]down-> Service
+  Service -[hidden]down-> Help
+  Help -[hidden]down-> Cancel
+  Cancel -[hidden]down-> Exception
+  Exception -[hidden]down-> Close
+  Bill -[hidden]down-> Pay
+  Pay -[hidden]down-> PDF
+  PDF -[hidden]down-> Shifts
+  Assign -[hidden]down-> Accounts
+  Accounts -[hidden]down-> Catalog
+  Catalog -[hidden]down-> Operation
+  Operation -[hidden]down-> Finance
+}
+
+Customer -down- Reserve
+Customer -- Order
+Customer -- Help
+Customer -- Bill
+Customer -- PDF
+Waiter -- Reserve
+Waiter -- Order
+Waiter -- Help
+Waiter -- Cancel
+Waiter -- Bill
+Service -right- Waiter
+Waiter -- Close
+KDS -right- Kitchen
+Cashier -down- Bill
+Cashier -- Pay
+Cashier -- PDF
+Cashier -- Shifts
+Manager -down- Assign
+Exception -left- Manager
+Catalog -- Manager
+Operation -- Manager
+Accounts -left- Owner
+Catalog -- Owner
+Operation -- Owner
+Finance -- Owner
+@enduml

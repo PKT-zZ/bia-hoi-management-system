@@ -1,0 +1,25 @@
+@startuml
+skinparam defaultFontName Arial
+skinparam shadowing false
+title NV04: Gửi lượt gọi món đầu
+|Khách / Phục vụ|
+start
+:Chọn món, số lượng và ghi chú;
+:Gửi giỏ vào đơn của bàn;
+|Hệ thống|
+if (Có quyền trên đơn và đơn chỉnh sửa được?) then (Có)
+  :Kiểm tra thực đơn và định lượng RecipeItem;
+  if (Đủ kho cho cả lượt?) then (Có)
+    :Trừ kho và lưu các dòng ORDERED theo trạm;
+  else (Không)
+    :Trả lỗi, hoàn tác toàn lượt;
+    stop
+  endif
+else (Không)
+  :Từ chối gửi món;
+  stop
+endif
+|Bếp / Quầy|
+:Đọc phiếu mới theo trạm trong KDS;
+stop
+@enduml

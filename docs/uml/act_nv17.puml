@@ -1,0 +1,22 @@
+@startuml
+skinparam defaultFontName Arial
+skinparam shadowing false
+title NV17: Đối soát ca và chốt biên bản
+|Thu ngân / Phục vụ|
+start
+:Chọn ca cần bàn giao;
+|Hệ thống|
+:Đọc ca đang hoạt động và các việc còn lại;
+:Tổng hợp tiền mặt, VietQR và thẻ trong cửa sổ ca;
+|Thu ngân / Phục vụ|
+:Kiểm đếm tiền mặt, nhập ghi chú và người nhận;
+:Gửi biên bản kèm mã ca;
+|Hệ thống|
+if (Ca vẫn hoạt động và đã nhận?) then (Có)
+  :Tính lại số liệu tại thời điểm chốt;
+  :Lưu ShiftHandover và đóng ca;
+else (Không)
+  :Từ chối chốt lặp hoặc ca chưa nhận;
+endif
+stop
+@enduml

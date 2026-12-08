@@ -1,0 +1,21 @@
+@startuml
+skinparam defaultFontName Arial
+skinparam shadowing false
+left to right direction
+actor "Phục vụ" as Waiter
+actor "Khách" as Customer
+boundary "Màn hình\ngọi món" as Menu
+control "Tiếp nhận\ngiỏ món" as Submit
+control "Kiểm tra và\nxuất nguyên liệu" as Stock
+entity "Đơn &\ndòng món" as Order
+entity "Món,\nđịnh lượng" as Recipe
+entity "Tồn & giao dịch\nkho" as Inventory
+
+Waiter -- Menu
+Customer -- Menu
+Menu -- Submit
+Submit -- Order
+Submit -- Stock
+Stock -- Recipe
+Stock -- Inventory
+@enduml

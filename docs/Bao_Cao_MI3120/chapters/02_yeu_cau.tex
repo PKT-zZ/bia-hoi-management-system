@@ -1,0 +1,112 @@
+\ReportChapter{Cơ sở phân tích và yêu cầu}\label{chap:yeu-cau}
+
+\subsection{Khảo sát hiện trạng và vấn đề nghiệp vụ}
+
+Hồ sơ đồ án mô hình hóa quy trình ghi món bằng phiếu giấy và trao đổi
+giữa phục vụ, bếp, quầy, thu ngân trong tình huống BT01. Phân tích dựa
+trên mô tả nghiệp vụ của nhóm. Dữ liệu đưa vào bản chạy là dữ liệu mẫu.
+Ở đầu ca, quản lý phân khu vực và phục vụ nhận việc. Khi có khách,
+phục vụ nhận bàn và ghi món theo từng lượt. Bếp và quầy xử lý song
+song. Khi khách yêu cầu tính tiền, thu ngân phải đối chiếu các lượt
+đã giao và các món đã hủy trước khi dọn bàn hoặc bàn giao ca
+\cite{survey,bt01}.
+
+\begin{ReportTableHere}
+\caption{Bất cập hiện trạng và yêu cầu thiết kế tương ứng}\label{tab:khao-sat}
+\begin{tabularx}{\linewidth}{@{}P{.24\linewidth}L L@{}}
+\toprule
+Khâu & Bất cập từ hồ sơ hiện trạng & Yêu cầu trong ứng dụng \\
+\midrule
+Nhận khách & Bàn trống, bàn giữ chỗ và bàn đang phục vụ dễ bị nhầm khi nhiều người cùng cập nhật. & Nhận khách đúng phiếu, đúng sức chứa. Mỗi bàn có tối đa một phiên đang hoạt động (NV02). \\
+Ghi và chế biến món & Gọi thêm nhiều lượt dễ bỏ sót hoặc chuyển nhầm trạm. & Giữ mã bàn, số lượt, số lượng và trạng thái từng dòng, sau đó phân theo trạm (NV04--NV07, NV09). \\
+Hủy món và kho & Trừ kho chậm hoặc hoàn kho sau khi đã dùng nguyên liệu làm sai số tồn. & Ghi biến động cùng lượt gọi. Xét trạng thái món và quyền người yêu cầu khi hủy (NV06, NV10). \\
+Thu tiền và giao ca & Một lượt gọi thêm có thể làm sai phiếu tính tiền. Các khoản thu của hai ca cần được đối chiếu riêng. & Kiểm tra hiệu lực hóa đơn tại lúc thu. Phân loại khoản thu theo thời điểm nhận và chốt ca (NV13, NV14, NV17). \\
+\bottomrule
+\end{tabularx}
+\end{ReportTableHere}
+
+\subsection{Từ quy trình phục vụ đến ca sử dụng}
+
+Biểu đồ hoạt động trả lời câu hỏi ai thực hiện mỗi bước trong ca. Biểu đồ ca sử dụng gom các bước theo mục tiêu người dùng có thể nhận biết, chẳng hạn mở bàn hoặc thu tiền. Ở mức tương tác, mô hình Boundary--Control--Entity (BCE) giúp đặt kiểm tra trạng thái, quyền và việc ghi dữ liệu vào đúng chỗ. Đây là các mức mô hình khác nhau của cùng một quy trình, được đối chiếu với nhau trong lúc triển khai \cite{lecture,wazlawick}.
+
+Nhóm vận dụng RUP ở mức phù hợp với bài tập lớn. Xác lập giúp giới hạn phạm vi theo BT01. Làm rõ tập trung vào ca sử dụng, dữ liệu và các nhánh dễ sai. Xây dựng đưa các quyết định đó vào ứng dụng. Chuyển giao thể hiện qua bộ dữ liệu demo và hướng dẫn để người khác có thể chạy lại.
+
+Ở ca sử dụng nhận khách, kiểm tra bàn trống là một bước của luồng nghiệp vụ. Khi bàn đã đặt, hệ thống còn phải đối chiếu phiếu đặt trước. Vì vậy nhóm mô tả các nhánh này trong đặc tả của ca nhận khách. Với gọi món ban đầu và gọi thêm, hai nghiệp vụ cùng dùng một thao tác gửi giỏ, nhưng lần gửi sau phải giữ các dòng cũ và tạo số lượt mới. Các chi tiết đó có ảnh hưởng trực tiếp đến dữ liệu và các trường hợp kiểm thử.
+
+\begin{ReportTableHere}
+\caption{Phạm vi nghiệp vụ theo các giai đoạn trong ca}\label{tab:pham-vi}
+\begin{tabularx}{\linewidth}{@{}P{2.8cm}P{2.2cm}L@{}}
+\toprule
+Giai đoạn & Mã nghiệp vụ & Kết quả cần giữ lại \\
+\midrule
+Chuẩn bị và đón khách & NV01--NV03 & Ca, bàn, người phụ trách và thực đơn hiện hành. \\
+Gọi, làm và bưng món & NV04--NV07 & Chi tiết theo lượt và theo trạm, trạng thái chế biến và kết quả xử lý hết món. \\
+Theo dõi bàn & NV08--NV12 & Yêu cầu hỗ trợ, lượt gọi thêm, lý do hủy, sự cố và hàng chờ ưu tiên. \\
+Thanh toán và dọn bàn & NV13--NV16 & Số tiền đã chốt, lần thu, biên lai và thời điểm bàn sẵn sàng cho khách mới. \\
+Bàn giao & NV17 & Biên bản đối chiếu két và các việc còn mở của ca. \\
+\bottomrule
+\end{tabularx}
+\end{ReportTableHere}
+
+\subsection{Tác nhân và trách nhiệm}
+
+Quyền được cấp theo vai trò (RBAC). Giao diện trình bày thao tác phù hợp với vai trò, còn API quyết định có chấp nhận yêu cầu hay không. Ví dụ, phục vụ có thể tự hủy dòng chưa chế biến. Khi bếp đã nhận làm, thao tác hủy cần tài khoản quản lý hoặc chủ quán và phải lưu lại lý do. Việc tách này giúp nhóm kiểm thử cả trường hợp người dùng thao tác bình thường lẫn trường hợp gửi một yêu cầu mà vai trò đó thiếu quyền.
+
+\begin{ReportTableHere}
+\caption{Trách nhiệm chính của sáu vai trò}\label{tab:vai-tro}
+\begin{tabularx}{\linewidth}{@{}P{2.6cm}P{2.8cm}L@{}}
+\toprule
+Vai trò & Mã & Công việc \\
+\midrule
+Chủ quán & \code{OWNER} & Quản trị tài khoản, theo dõi kho và báo cáo, tra cứu nhật ký. \\
+Quản lý & \code{MANAGER} & Phân bàn và ca, quản lý thực đơn, duyệt hủy muộn và bồi hoàn. \\
+Phục vụ & \code{WAITER} & Nhận khách, gửi giỏ, bưng món, tiếp nhận hỗ trợ và dọn bàn. \\
+Bếp và quầy bia & \code{KITCHEN_BAR} & Nhận việc theo trạm, báo món sẵn sàng hoặc báo hết. \\
+Thu ngân & \code{CASHIER} & Chốt hóa đơn, áp mã, ghi nhận thu, xuất biên lai và bàn giao. \\
+Khách hàng & \code{CUSTOMER} & Xem thực đơn, đặt bàn, gọi thêm, yêu cầu hỗ trợ và xem biên lai của mình. \\
+\bottomrule
+\end{tabularx}
+\end{ReportTableHere}
+
+\begin{ReportTableHere}
+\caption{Ma trận quyền cho các thao tác nghiệp vụ trọng tâm}\label{tab:rbac-nghiep-vu}
+\begin{tabularx}{\linewidth}{@{}P{.30\linewidth}*{6}{>{\centering\arraybackslash}X}@{}}
+\toprule
+Thao tác tại API & Chủ quán & Quản lý & Phục vụ & Bếp/ Quầy & Thu ngân & Khách \\
+\midrule
+Phân ca và phân bàn & Có & Có & -- & -- & -- & -- \\
+Nhận bàn, gọi món & Có & Có & Có & -- & -- & Phiên riêng \\
+Gửi yêu cầu hỗ trợ & Có & Có & Có & -- & -- & Phiên riêng \\
+Chuyển món sang đang làm hoặc sẵn sàng & Có & Có & -- & Có & -- & -- \\
+Xác nhận giao món & Có & Có & Có & -- & -- & -- \\
+Hủy món chưa làm hoặc đã báo hết & Có & Có & Có & -- & -- & Phiên riêng \\
+Duyệt hủy muộn và bồi hoàn & Có & Có & -- & -- & -- & -- \\
+Lập hoặc lập lại hóa đơn & Có & Có & Có & -- & Có & Phiên riêng \\
+Xem hóa đơn và tải PDF & Có & Có & Có & -- & Có & Hóa đơn riêng \\
+Áp ưu đãi và xác nhận thu & Có & Có & -- & -- & Có & -- \\
+Bàn giao ca & Có & Có & Có & -- & Có & -- \\
+Quản lý thực đơn, kho và ưu đãi & Có & Có & -- & Giới hạn & -- & -- \\
+Xem báo cáo doanh thu & Có & Có & -- & -- & -- & -- \\
+Xem giá vốn, lãi gộp tổng hợp & Có & -- & -- & -- & -- & -- \\
+Tạo, khóa và đặt lại mật khẩu tài khoản & Có & -- & -- & -- & -- & -- \\
+\bottomrule
+\end{tabularx}
+\end{ReportTableHere}
+
+Trong \TableRef{tab:rbac-nghiep-vu}, dấu gạch ngang chỉ quyền không
+được cấp. Bếp/Quầy đọc tồn và bật hoặc tắt khả dụng món. Quản lý
+cấu hình đơn giá vốn. Chỉ Chủ quán xem giá vốn và lãi gộp tổng hợp.
+
+Chủ quán, Quản lý và Phục vụ xem được danh sách phiếu đặt. Khách chỉ
+xem phiếu, đơn và hóa đơn của mình. Khi chọn bàn, khách thấy trạng
+thái bàn, còn số người và giờ ngồi chỉ có ở phiên của mình.
+Mọi thao tác vẫn chịu điều kiện về trạng thái đơn và món.
+
+\subsection{Yêu cầu về tính đúng và khả năng vận hành}
+
+Một lượt chỉ được ghi khi đủ nguyên liệu cho tất cả món. Các dòng
+ở hai trạm giữ cùng số lượt. Hủy món và điều chỉnh hóa đơn phải lưu
+người thực hiện và lý do. Bàn chỉ trở lại trống sau khi phục vụ
+kết thúc phiên và xác nhận đã dọn. Bản trình diễn chạy SQLite cục bộ,
+xuất biên lai tiếng Việt và đọc dữ liệu định kỳ. Thu ngân xác nhận
+khoản chuyển trên dữ liệu mô phỏng.

@@ -1,0 +1,32 @@
+@startuml
+skinparam defaultFontName Arial
+skinparam shadowing false
+title Đặt bàn và mô phỏng phiên gọi món tại bàn
+|Khách|
+start
+:Đăng nhập cổng khách;
+if (Đặt bàn trước?) then (Có)
+  :Chọn bàn, giờ hẹn và số khách;
+  |Hệ thống|
+  if (Giờ tương lai, đủ chỗ và còn bàn?) then (Có)
+    :Lưu phiếu CONFIRMED, giữ bàn RESERVED;
+  else (Không)
+    :Từ chối đặt bàn;
+    stop
+  endif
+  |Khách / Phục vụ|
+  :Nhận khách theo phiếu;
+else (Chọn tại quán)
+  |Khách|
+  :Chọn bàn trống trong giao diện mô phỏng;
+endif
+|Hệ thống|
+if (Bàn còn hợp lệ và phiếu đúng quyền?) then (Có)
+  :Mở đúng phiên và liên kết tài khoản;
+  |Khách|
+  :Gọi món và yêu cầu hỗ trợ trên phiên của mình;
+else (Không)
+  :Từ chối nhận bàn;
+endif
+stop
+@enduml

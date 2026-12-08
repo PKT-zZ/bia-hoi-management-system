@@ -1,0 +1,25 @@
+@startuml
+skinparam defaultFontName Arial
+skinparam shadowing false
+title NV17: Đối soát và bàn giao ca
+actor "Thu ngân / Phục vụ" as User
+boundary "Màn hình Bàn giao" as UI
+control "tables_shifts" as API
+control "shift_service" as Shift
+entity "Shift, Payment, ShiftHandover" as Data
+User -> UI : Xem ca đang hoạt động
+UI -> API : Xem trước đối soát
+API -> Shift : Tổng theo phương thức trong cửa sổ ca
+Shift -> Data : Lọc Payment.paid_at từ lúc nhận đến thời điểm đối soát
+Shift --> API : Tiền mặt, VietQR và thẻ
+API --> UI : Đầu ca + thu tiền mặt; bàn và công việc còn lại
+User -> UI : Nhập tiền kiểm đếm và người nhận
+UI -> API : Gửi biên bản kèm mã ca
+alt Ca chưa nhận hoặc đã đóng
+  API --> UI : Từ chối bàn giao
+else Ca đang hoạt động
+  API -> Shift : Tính lại theo chính mã ca được gửi
+  API -> Data : Lưu biên bản và đóng ca cùng giao dịch
+  API --> UI : Trả mã biên bản
+end
+@enduml

@@ -1,0 +1,31 @@
+\ReportChapter{Kết luận}\label{chap:ket-luan}
+
+\subsection{Kết quả}
+
+Đồ án xây dựng được quy trình phục vụ từ nhận bàn đến bàn giao ca. Điểm
+quan trọng của bài toán là khách có thể gọi nhiều lượt trong một lần
+ngồi, trong khi bếp và quầy cần nhận đúng món. Việc lưu lượt và trạng
+thái theo từng dòng món giúp theo dõi được tiến độ, áp dụng đúng quyền
+hủy và đối chiếu lượng nguyên liệu đã xuất. Kịch bản B01 minh họa sự
+liên kết giữa các khâu bằng dữ liệu kiểm thử cụ thể.
+
+\subsection{Giới hạn và hướng phát triển}
+
+Trình duyệt lấy lại dữ liệu theo chu kỳ 25 giây khi giao diện ở trạng
+thái phù hợp. Một thay đổi từ trạm bếp vì vậy có thể xuất hiện muộn
+trên màn hình phục vụ. Có thể thay cách cập nhật này bằng thông báo
+sự kiện từ máy chủ và dùng yêu cầu lấy lại trạng thái khi kết nối
+được khôi phục.
+
+Hình VietQR trong phiên bản hiện tại là phần minh họa được sinh từ dữ
+liệu hóa đơn. Giao dịch được đánh dấu đã thu theo xác nhận của thu ngân.
+Khi nối với dịch vụ thanh toán, cần xác minh kết quả từ nhà cung cấp
+và xử lý trường hợp thông báo trùng trước khi đổi trạng thái hóa đơn.
+
+Tồn bia hiện giảm theo định lượng món. Để ghi nhận bọt, cặn hoặc hao
+hụt khi thay bom, quán cần thêm số đo lúc mở và đóng từng bom, rồi đối
+chiếu với số lít đã bán và lượng xuất hủy. Về dữ liệu giao dịch,
+SQLite dùng WAL và tuần tự hóa các thao tác ghi liên quan. Kiểm thử
+đã bao phủ hai yêu cầu nhận cùng một bàn và hai yêu cầu thu cùng một
+hóa đơn. Tải giờ cao điểm và hành vi đồng thời giữa nhiều loại thao tác
+vẫn cần được đo nếu hệ thống đưa vào sử dụng thực tế.

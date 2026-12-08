@@ -1,0 +1,17 @@
+\ReportChapter{Giới thiệu đề tài}\label{chap:gioi-thieu}
+
+\subsection{Bài toán}
+
+Ở một quán bia hơi, khách thường gọi bia trước, chọn thêm đồ ăn sau rồi gọi thêm khi đang dùng bữa. Cùng một bàn có thể có ba việc diễn ra trong một lúc: quầy đang rót bia, bếp đang làm món và phục vụ chuẩn bị mang món đã xong ra bàn. Nếu mỗi người chỉ giữ một phần thông tin trên giấy hoặc nhớ qua lời dặn, rất khó trả lời ngay món nào đã làm, bàn nào đang chờ và cuối cùng phải tính tiền những gì.
+
+Nhóm chọn Bia Hơi Phố Cổ (Lạc Viên) làm bối cảnh triển khai bài tập BT01. Đặc tả nghiệp vụ của nhóm trình bày 17 luồng, từ mở ca, nhận khách đến đóng bàn và bàn giao két \cite{bt01}. Ba câu hỏi chi phối thiết kế là cách nhận biết từng lượt gọi, cách giữ số lượng tồn kho đúng khi đơn thay đổi và cách kiểm soát người được phép hủy món đã chế biến. Ba câu hỏi đó gặp nhau tại thời điểm thu ngân chốt hóa đơn.
+
+\subsection{Mục tiêu và giới hạn}
+
+Kết quả của đồ án gồm mô hình nghiệp vụ, thiết kế hướng đối tượng và ứng dụng web để kiểm chứng thiết kế. Bản chạy mẫu cho phép theo dõi một bàn qua nhiều lượt gọi, phân dòng món về quầy bia hoặc bếp, tính lượng nguyên liệu xuất theo công thức và lưu lý do hủy. Từ các dòng hợp lệ, thu ngân có thể chốt số tiền, áp ưu đãi và in biên lai A5.
+
+Nhóm lấy một quán với ba khu vực phục vụ làm phạm vi. Sáu vai trò cùng dùng một bộ dữ liệu nhưng có nhiệm vụ và quyền khác nhau. Kho theo dõi bia theo lít ở cấp nguyên liệu. Thu ngân xác nhận việc thu tiền trên ứng dụng, còn VietQR được trình bày dưới dạng xem trước theo số tiền hóa đơn. Phần đánh giá giải thích các công việc cần làm nếu đưa hệ thống vào vận hành thật.
+
+\subsection{Cách thực hiện}
+
+Nhóm bắt đầu từ đặc tả BT01 và dùng biểu đồ hoạt động để mô tả việc bàn giao giữa các vai trò. Từ các ca sử dụng, nhóm phân trách nhiệm giao diện, điều khiển và dữ liệu trước khi chọn biến trạng thái, quan hệ bảng và ranh giới giao dịch. Cuối cùng, nhóm dùng luồng B01 và bộ kiểm thử API để xem các quyết định thiết kế có phản ánh đúng cách phục vụ hay không. Các bước này tương ứng với mục tiêu mô hình hóa yêu cầu, thiết kế và đánh giá giải pháp của học phần \cite{course}.

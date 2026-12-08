@@ -1,0 +1,28 @@
+@startuml
+skinparam defaultFontName Arial
+skinparam shadowing false
+title NV07, NV08 và NV12: Phục vụ và điều phối bàn
+actor "Bếp / Quầy" as Cook
+actor "Khách" as Guest
+actor "Phục vụ" as Waiter
+boundary "KDS / Cổng khách / POS" as UI
+control "orders + order_service" as API
+entity "OrderItem, TableCall, Notification" as Data
+Cook -> UI : Báo món sẵn sàng
+UI -> API : Xác nhận READY
+API -> Data : Kiểm tra chuyển tiếp và ghi thông báo
+Guest -> UI : Gọi hỗ trợ cho bàn của mình
+UI -> API : Gửi yêu cầu chăm sóc
+API -> Data : Kiểm tra phiên của khách, tạo TableCall OPEN
+Waiter -> UI : Xem danh sách ưu tiên
+UI -> API : Đọc các đơn và yêu cầu còn mở
+API -> Data : Lấy món READY, báo hết, cuộc gọi, sự cố và thời gian chờ
+API --> UI : Sắp giảm dần theo điểm ưu tiên
+Waiter -> UI : Xác nhận đã giao món hoặc đã chăm sóc
+UI -> API : SERVED hoặc giải quyết cuộc gọi
+alt Yêu cầu giao món chưa READY hoặc đơn đã khóa
+  API --> UI : Từ chối đổi trạng thái món
+else Thao tác hợp lệ
+  API -> Data : Ghi nhận thao tác và kiểm toán
+end
+@enduml

@@ -1,0 +1,276 @@
+\ReportChapter{Phân tích và thiết kế hệ thống}\label{chap:thiet-ke}
+
+\subsection{Ca sử dụng và mô hình tương tác}
+
+Use Case tổng quan nhóm các mục tiêu theo vai trò. Phục vụ và khách
+cùng tham gia gọi món. Bếp và quầy xử lý các dòng theo trạm. Thu ngân xác
+nhận thu trên hóa đơn đã chốt. Thứ tự gọi món, chế biến và thu tiền được
+mô tả bằng sơ đồ tương tác và vòng đời \cite{uml}. Quyền xem báo cáo vận hành thuộc
+Quản lý và Chủ quán. Giá vốn tổng hợp và lợi nhuận ước tính thuộc Chủ quán.
+
+\ReportDiagram{uc_01_tong_quat.png}{Các vai trò và nhóm ca sử dụng của hệ thống}{fig:uc-tong-quat}
+
+\subsubsection{UC04: Gọi món theo lượt và phân trạm}
+
+\textbf{Tác nhân.} Phục vụ hoặc khách đang dùng phiên bàn thực hiện
+UC04 và gọi thêm theo NV09. Bếp và quầy nhận kết quả theo trạm.
+
+\textbf{Tiền điều kiện.} Đã có đơn còn chỉnh sửa được. Nếu tác nhân là
+khách, mã tài khoản phải khớp \code{customer_id} của đơn. Nhân viên
+thao tác tại POS đối với đơn khách vãng lai.
+
+\textbf{Luồng chính.}
+\begin{enumerate}
+  \item Tác nhân chọn món, số lượng và ghi chú rồi gửi giỏ.
+  \item Hệ thống kiểm tra quyền trên đơn, khả dụng của món và tồn
+        nguyên liệu theo định lượng nhân với số phần.
+  \item Hệ thống gán số lượt cho lần gửi, lưu dòng món với giá bán
+        và trạm lúc gọi, đồng thời ghi biến động kho.
+  \item Bếp và quầy lấy các dòng của trạm mình. Phục vụ thấy cả hai
+        nhóm trong cùng đơn.
+\end{enumerate}
+
+\textbf{Ngoại lệ và hậu điều kiện.} Sai quyền, đơn đã thu hoặc đã đóng,
+món hết hoặc thiếu nguyên liệu đều làm yêu cầu thất bại. Khi một phần
+của giỏ không hợp lệ, cả lượt được hoàn tác. Sau khi ghi thành công,
+các dòng mới ở \code{ORDERED}. Nếu lần gửi bổ sung diễn ra sau khi chốt,
+đơn mở lại và hóa đơn chờ thu chuyển \code{STALE}.
+
+\ReportDiagram{act_nv04.png}{Hoạt động gửi lượt gọi đầu và nhánh không đủ điều kiện}{fig:act-goi}
+
+\FigureRef{fig:bce-goi} dùng ký hiệu Boundary, Control và Entity để
+biểu diễn các liên kết trong phân tích. Hai tác nhân đi qua màn hình
+gọi món. Bộ điều khiển tiếp nhận giỏ làm việc với đơn và chuyển việc
+kiểm tra định lượng sang bộ điều khiển kho. Hai trách nhiệm này được
+ánh xạ lần lượt sang mô-đun đơn món và kho ở thiết kế. Trong kịch bản B01,
+hai ca hai lít tạo một dòng ở trạm quầy và giảm bốn lít trong kho.
+
+\ReportDiagram{robustness_uc04.png}{Mô hình Robustness cho UC04}{fig:bce-goi}
+
+\ReportDiagram{seq_03_goi_mon_gui_bep.png}{Trình tự gửi món và phân tuyến sang quầy hoặc bếp}{fig:seq-goi}
+
+\subsubsection{UC10: Hủy và đổi món}
+
+\textbf{Tác nhân và tiền điều kiện.} Phục vụ hoặc khách yêu cầu hủy.
+Quản lý hoặc chủ quán xử lý hủy ngoại lệ. Dòng món phải thuộc một đơn
+còn chỉnh sửa được. Khách chỉ được hủy trên đơn của mình.
+
+\textbf{Luồng chính.} Tác nhân chọn dòng và ghi lý do. Với món
+\code{ORDERED}, hệ thống trả lượng nguyên liệu đã giữ, chuyển dòng
+sang \code{CANCELLED} và ghi nhật ký. Nếu dòng đã \code{UNAVAILABLE},
+hệ thống giữ nguyên tồn vì bước báo hết đã giải phóng lượng giữ.
+Đổi món giữ dòng cũ để truy vết và thêm dòng mới trong cùng lượt.
+
+\textbf{Ngoại lệ và hậu điều kiện.} Món \code{PREPARING}, \code{READY}
+hoặc \code{SERVED} cần người có quyền duyệt. Hủy ngoại lệ giữ lại
+lượng nguyên liệu đã xuất và ghi người duyệt. Dòng đã hủy rời phần
+tính tiền. Nếu đã có hóa đơn chờ thu, lần chốt cũ mất hiệu lực.
+Đơn đã thu hoặc đóng từ chối mọi nhánh hủy.
+
+\begin{ReportFigureHere}
+\centering
+\ReportBCE{Phục vụ\\Quản lý}{Danh sách món\\Màn hình duyệt hủy}{Xét trạng thái và quyền\\Hoàn kho theo nhánh\\Ghi kiểm toán}{Dòng món, tài khoản\\Giao dịch kho\\Nhật ký}
+\caption{Phân nhóm trách nhiệm BCE cho UC10}\label{fig:bce-huy}
+\end{ReportFigureHere}
+
+\ReportDiagram{act_nv10.png}{Hoạt động hủy món và điều kiện duyệt ngoại lệ}{fig:act-huy}
+\ReportDiagram{seq_06_huy_mon_su_co.png}{Tương tác khi hủy món hoặc điều chỉnh bồi hoàn sự cố}{fig:seq-huy}
+
+\subsubsection{UC13 và UC14: Lập hóa đơn, xác nhận thu và xuất biên lai}
+
+\FigureRef{fig:uc-thanh-toan} tách lập hóa đơn và ghi nhận thu vì
+thu ngân có thể xử lý một hóa đơn đã được lập trước đó. Tải PDF là
+một thao tác đọc có thể lặp lại và được kiểm tra quyền theo hóa đơn.
+
+\ReportDiagram{uc_06_thanh_toan.png}{Các ca sử dụng trong phân hệ hóa đơn và thanh toán}{fig:uc-thanh-toan}
+
+\textbf{UC13. Tác nhân và tiền điều kiện.} Khách, phục vụ hoặc thu ngân
+yêu cầu lập hóa đơn trong phiên đang phục vụ. Đơn phải có ít nhất một
+dòng \code{SERVED} và mọi dòng phải ở trạng thái \code{SERVED} hoặc
+\code{CANCELLED}.
+
+\textbf{Luồng chính và hậu điều kiện.} Hệ thống tính tạm tính và khoản
+giảm từ ưu đãi hoặc bồi hoàn đã duyệt. Hóa đơn chuyển \code{PENDING},
+đơn chuyển \code{BILL_REQUESTED} và bàn chuyển \code{PAYING}. Khi
+lập lại, hệ thống giữ mã hóa đơn và tính lại số tiền.
+
+\textbf{Ngoại lệ.} Món đang làm, món \code{READY} chưa giao hoặc món
+hết chưa xử lý làm yêu cầu bị từ chối. Gọi bổ sung, hủy món hoặc đổi
+bồi hoàn sau khi chốt khiến hóa đơn chuyển \code{STALE} và đơn mở lại.
+
+\ReportDiagram{act_nv13.png}{Hoạt động kiểm tra món và lập hoặc lập lại hóa đơn}{fig:act-chot}
+
+\textbf{UC14. Tác nhân và tiền điều kiện.} Thu ngân, quản lý hoặc
+chủ quán có thể xác nhận thu. Ca đã nhận phải đang hoạt động và
+hóa đơn đang chờ thu trên một đơn đã chốt. Màn hình gửi lại tổng
+tiền đang hiển thị trong trường \code{expected_total}.
+
+\textbf{Luồng chính.} Nhân viên kiểm tra số tiền, chọn phương thức và
+xác nhận đã nhận. Máy chủ tính lại từ đơn hiện tại và đối chiếu với
+hóa đơn cùng số tiền đã xác nhận. Với tiền mặt, máy chủ tính số tiền
+trả lại. VietQR và thẻ được ghi nhận từ xác nhận của nhân viên.
+Hình VietQR là bản xem trước mô phỏng.
+
+\textbf{Ngoại lệ và hậu điều kiện.} Hệ thống từ chối khi còn lệch tiền,
+thiếu số tiền xác nhận, khách đưa thiếu tiền mặt, chưa có ca hoặc
+đã ghi lần thu. Nếu thu được, bản ghi \code{Payment}, hóa đơn và đơn
+được cập nhật cùng giao dịch. Đơn đã thu bị khóa chỉnh sửa. Bàn còn
+ở \code{PAYING} đến khi nhân viên kết thúc phục vụ. Khách có thể tải
+biên lai của chính mình.
+
+\begin{ReportFigureHere}
+\centering
+\ReportBCE{Thu ngân}{Màn hình thu tiền\\Xem trước VietQR\\Trình xem PDF}{Đối chiếu lần chốt\\Ghi nhận lần thu\\Tạo biên lai A5}{Đơn, hóa đơn, lần thu\\Ưu đãi, bồi hoàn}
+\caption{Phân nhóm trách nhiệm BCE cho UC14}\label{fig:bce-thu}
+\end{ReportFigureHere}
+
+\ReportDiagram{act_nv14.png}{Hoạt động xác nhận thu, xử lý tiền thiếu và biên lai}{fig:act-thu}
+\begin{ReportFigureHere}
+\centering
+\includegraphics[width=\linewidth,height=.40\textheight,keepaspectratio]{seq_07_thanh_toan_qr_pdf.png}
+\caption{Chốt lại và xác nhận thu tiền theo lần chốt còn hiệu lực}\label{fig:seq-thu}
+\end{ReportFigureHere}
+
+Ở NV12, phục vụ nhận một danh sách chung từ đơn còn hoạt động. Hệ thống
+ưu tiên các món sẵn sàng, báo hết, sự cố và yêu cầu chăm sóc, sau đó xét
+bàn chờ thu và thời gian chờ có giới hạn điểm. Trọng số thể hiện quy
+tắc điều phối của bản minh họa. Nhân viên vẫn quyết định thứ tự phục vụ
+theo tình huống tại bàn.
+
+\subsection{Vòng đời bàn và dòng món}
+
+Bàn trống có thể được giữ chỗ hoặc nhận khách trực tiếp. Khi khách đã ngồi, trạng thái \code{OCCUPIED} đi cùng một đơn đang mở. Chốt hóa đơn đưa bàn sang \code{PAYING}. Sau xác nhận thu, phục vụ thực hiện NV15 để chuyển bàn sang \code{CLEANING}. NV16 đánh dấu bàn \code{AVAILABLE} sau khi dọn xong. Nếu khách gọi thêm trước khi thu, API có thể mở lại đơn và đưa bàn về \code{OCCUPIED}. Trong trường hợp này cần chốt lại để số tiền dựa trên các món vừa thêm.
+
+Dòng món có vòng đời riêng. Bếp hoặc quầy nhận một dòng \code{ORDERED} để chuyển sang \code{PREPARING}, rồi báo \code{READY}. Giao diện KDS cũng cho phép đánh dấu một món xong ngay từ \code{ORDERED}. Phục vụ chỉ xác nhận bưng khi món đã \code{READY}. Các nhánh báo hết và hủy được giữ riêng để hệ thống tính đúng số phải thu và còn căn cứ truy vết khi có sai lệch.
+
+\ReportDiagram{state_ban_order.png}{Vòng đời của bàn và đơn phục vụ}{fig:state-ban}
+\begin{ReportFigureHere}
+\centering
+\includegraphics[width=\linewidth,height=.39\textheight,keepaspectratio]{state_dong_mon.png}
+\caption{Vòng đời từng dòng món, bao gồm xử lý hết và hủy}\label{fig:act-che-bien}
+\end{ReportFigureHere}
+\ReportDiagram{state_hoa_don.png}{Vòng đời hóa đơn trước và sau khi thu tiền}{fig:state-hoa-don}
+
+Trạng thái \code{CLOSED} kết thúc việc điều phối của một đơn nhưng
+vẫn cho phép tra cứu dữ liệu đã ghi của đơn đó. Cùng một mã bàn có
+thể được dùng lại. Vì vậy dữ liệu hiển thị trực tiếp như trạng thái
+bàn hiện hành, yêu cầu đang mở và điểm ưu tiên chỉ được trả cho
+phiên đang hoạt động. Yêu cầu hỗ trợ được xét từ thời điểm mở đơn.
+Quy tắc này bảo vệ thông tin giữa hai nhóm khách kế tiếp trên cùng bàn.
+
+
+\subsection{Thiết kế dữ liệu}
+
+Sơ đồ lớp thiết kế ở \FigureRef{fig:class-loi} trình bày liên kết
+nghiệp vụ cùng trách nhiệm các mô-đun triển khai. Các sơ đồ BCE dùng
+trong phân tích để phân vai giao diện, điều khiển và thực thể. ERD ở
+phần sau ghi cấu trúc lưu trữ và khóa ngoại. Bội số ở sơ đồ lớp có thể
+chặt hơn lược đồ vật lý khi dịch vụ bảo vệ ràng buộc, như với lần thu tiền.
+
+\ReportDiagram{class_diagram.png}{Các lớp lõi và mô-đun xử lý đơn món, hóa đơn}{fig:class-loi}
+
+\FigureRef{fig:class-kho} thể hiện \code{RecipeItem} là lớp liên kết
+giữa món và nguyên liệu. Một định lượng thuộc đúng một cặp món và
+nguyên liệu. Khi số phần thay đổi, dịch vụ dùng cùng cách quy đổi để
+cập nhật số dư và ghi \code{StockTransaction}. Tách biến động kho khỏi
+dòng món giúp ghi được cả nhập kho và điều chỉnh ngoài lượt bán.
+
+\ReportDiagram{class_kho.png}{Lớp thiết kế phân hệ thực đơn và kho}{fig:class-kho}
+
+\FigureRef{fig:class-ban-ca} phân biệt phiếu đặt, bàn và ca. Phiếu
+đặt có thể chưa gắn tài khoản nếu nhân viên tiếp nhận đặt chỗ.
+Ca có biên bản bàn giao, còn một khoản thu được tính vào ca theo
+thời điểm \code{paid_at}. Thông báo phục vụ điều phối và nhật ký lưu
+người thao tác, lý do cùng đối tượng cần truy vết.
+
+\begin{ReportFigureHere}
+\centering
+\includegraphics[width=\linewidth,height=.40\textheight,keepaspectratio]{class_ban_ca.png}
+\caption{Lớp thiết kế phân hệ bàn, ca và vận hành}\label{fig:class-ban-ca}
+\end{ReportFigureHere}
+
+
+\subsubsection{Quan hệ giữa các thực thể}
+
+Lược đồ triển khai gồm 20 bảng. Trong phần lõi, một bàn có nhiều đơn theo lịch sử, còn mỗi đơn chứa nhiều dòng món. Dòng món trỏ đến một món trong thực đơn nhưng giữ giá bán lúc gọi. Quan hệ món với nguyên liệu đi qua \code{recipe_items}, nơi lưu định lượng. Một đơn có tối đa một hóa đơn nhờ ràng buộc duy nhất trên \code{invoices.order_id}. Phụ lục \ref{app:ho-so} liệt kê ánh xạ lớp và các khóa ngoại. ERD chi tiết theo cột được lưu trong hồ sơ học thuật \cite{supplement}.
+
+\begin{ReportFigureHere}
+\centering
+\begin{tikzpicture}[
+  tablebox/.style={draw=black!60, fill=black!3, rounded corners=2pt,
+    text width=2.75cm, minimum height=1.35cm, align=left, font=\small},
+  qty/.style={font=\scriptsize,fill=white,inner sep=1pt}]
+  \node[tablebox] (t) at (0,0) {\code{dining_tables}\\[-1pt]\scriptsize PK id};
+  \node[tablebox] (o) at (4,0) {\code{orders}\\[-1pt]\scriptsize PK id\\FK table\_id};
+  \node[tablebox] (l) at (8,0) {\code{order_items}\\[-1pt]\scriptsize PK id\\FK order\_id, menu\_item\_id};
+  \node[tablebox] (m) at (12,0) {\code{menu_items}\\[-1pt]\scriptsize PK id};
+  \node[tablebox] (i) at (4,-2.9) {\code{invoices}\\[-1pt]\scriptsize PK id\\FK order\_id (UNIQUE)};
+  \node[tablebox] (p) at (0,-2.9) {\code{payments}\\[-1pt]\scriptsize PK id\\FK invoice\_id};
+  \node[tablebox] (r) at (12,-2.9) {\code{recipe_items}\\[-1pt]\scriptsize PK id\\FK menu\_item\_id, ingredient\_id};
+  \node[tablebox] (g) at (8,-2.9) {\code{ingredients}\\[-1pt]\scriptsize PK id};
+  \draw (t) -- node[qty,pos=.28,above] {$1$} node[qty,pos=.72,below] {$0..*$} (o);
+  \draw (o) -- node[qty,pos=.28,above] {$1$} node[qty,pos=.72,below] {$0..*$} (l);
+  \draw (l) -- node[qty,pos=.28,below] {$0..*$} node[qty,pos=.72,above] {$1$} (m);
+  \draw (o) -- node[qty,pos=.14,right] {$1$} node[qty,pos=.84,right] {$0..1$} (i);
+  \draw (p) -- node[qty,pos=.28,below] {$0..*$} node[qty,pos=.72,above] {$1$} (i);
+  \draw (m) -- node[qty,pos=.14,right] {$1$} node[qty,pos=.84,right] {$0..*$} (r);
+  \draw (g) -- node[qty,pos=.28,above] {$1$} node[qty,pos=.72,below] {$0..*$} (r);
+\end{tikzpicture}
+\caption{ERD vật lý rút gọn của đơn món, kho và thanh toán}\label{fig:erd-loi}
+\end{ReportFigureHere}
+
+Trong \FigureRef{fig:erd-loi}, số đặt ở đầu liên kết cho biết số
+bản ghi của bảng tại đầu đó, ứng với một bản ghi ở đầu kia. Mỗi dòng
+món thuộc đúng một đơn, trong khi một đơn mới mở có thể chưa có dòng.
+Lược đồ cho phép một hóa đơn có nhiều dòng \code{Payment}. Quy tắc
+tối đa một lần thu được thực thi ở backend. Hình lớp thiết kế
+\FigureRef{fig:class-loi} thể hiện bội số nghiệp vụ này.
+
+\subsubsection{Chuẩn hóa và dữ liệu được lưu lại}
+
+Mỗi món gọi là một dòng riêng trong \code{order_items}. Cách lưu này đáp ứng nguyên tắc 1NF và cho phép cập nhật trạng thái từng món. Trong mô hình logic của công thức, \code{quantity_needed} phụ thuộc vào cả cặp \code{menu_item_id} và \code{ingredient_id}, vì một nguyên liệu có lượng dùng khác nhau giữa các món. ORM dùng \code{id} làm khóa chính và áp dụng ràng buộc duy nhất trên
+cặp món--nguyên liệu khi khởi tạo lược đồ mới. Tệp SQLite cũ vẫn được
+mở theo lược đồ đã có. Bộ dữ liệu mẫu được sinh từ lược đồ mới.
+
+Tên khu vực được lấy qua bàn thay vì chép vào từng đơn. Nhờ vậy khi đổi tên khu vực, hệ thống chỉ sửa một nơi. Ngược lại, \code{invoices.total_amount} được lưu cùng tạm tính và giảm trừ để giữ số tiền đã chốt. Với công thức cố định, tổng tiền phụ thuộc vào hai thuộc tính không phải khóa, nên đây là phần phi chuẩn hóa có chủ đích. PDF dựng lại nội dung từ dòng món đã khóa sau khi thu. Dữ liệu lưu
+được tên và giá bán tại thời điểm gọi. Phát hành chứng từ kế toán với
+lịch sử điều chỉnh riêng nằm ngoài phạm vi bản minh họa.
+
+Tồn hiện hành \code{ingredients.stock_qty} được cập nhật cùng giao dịch với sổ biến động để kiểm tra đủ nguyên liệu mà không phải cộng lại toàn bộ lịch sử mỗi khi gọi món. Đây là số dư dẫn xuất qua nhiều bảng. Đối soát lịch sử còn cần mốc tồn đầu kỳ và sổ theo dõi đầy đủ. Ở NV17, hệ thống sử dụng một ca thu ngân hoạt động cho toàn quán.
+Giao dịch thuộc ca theo \code{Payment.paid_at}, từ lúc nhận ca đến trước
+thời điểm đối soát. Két lý thuyết bằng tiền đầu ca cộng khoản thực thu
+tiền mặt. Bản xem trước tách VietQR và thẻ. Biên bản lưu két lý
+thuyết, tiền đếm thực tế, tổng VietQR và số bàn, món còn vướng tại lúc
+bàn giao. \code{ShiftHandover.shift_id} tham chiếu ca. Các khoản thu
+được giữ trong sổ \code{Payment}.
+
+\ReportDiagram{seq_08_ban_giao_ca.png}{Tính lại số liệu theo ca tại thời điểm chốt biên bản}{fig:seq-giao-ca}
+
+\subsection{Kiến trúc và những mẫu thiết kế liên quan}
+
+Router kiểm tra đầu vào và quyền, sau đó gọi mô-đun nghiệp vụ hoặc
+trực tiếp điều phối thao tác như nhận bàn và giao ca. SQLAlchemy quản
+lý phiên SQLite với khóa ngoại và nhật ký WAL \cite{code}. Khi nhận bàn,
+sửa đơn, xác nhận thu hoặc chốt ca, máy chủ lấy quyền ghi trước lúc
+đọc trạng thái. Hai yêu cầu ghi phải lần lượt kiểm tra điều kiện.
+Cách này giữ tối đa một đơn hoạt động mỗi bàn và một lần thu mỗi hóa đơn.
+
+\begin{ReportFigureHere}
+\centering
+\begin{tikzpicture}[
+  layer/.style={draw=black!60,fill=black!3,rounded corners=2pt,inner sep=6pt,
+    text width=11.8cm,align=center,font=\small,minimum height=1.2cm}]
+  \node[layer] (front) at (0,0) {\textbf{Trình diễn}\\Đăng nhập và các màn hình dành cho sáu vai trò};
+  \node[layer] (logic) at (0,-2.1) {\textbf{Dịch vụ nghiệp vụ}\\FastAPI, xác thực, đơn hàng, tồn kho, thanh toán và kiểm toán};
+  \node[layer] (data) at (0,-4.2) {\textbf{Truy xuất dữ liệu}\\Phiên SQLAlchemy, 20 bảng SQLite, WAL và khóa ngoại};
+  \draw[->,semithick] (front) -- node[right,font=\footnotesize] {HTTP và JSON} (logic);
+  \draw[->,semithick] (logic) -- node[right,font=\footnotesize] {ORM} (data);
+\end{tikzpicture}
+\caption{Phân lớp và hướng phụ thuộc của ứng dụng}\label{fig:kien-truc}
+\end{ReportFigureHere}
+
+Hồ sơ bổ sung minh họa State cho hành vi theo trạng thái,
+Factory Method cho khởi tạo bộ xử lý thu, Strategy cho cách tính
+chiết khấu và Observer cho chuyển sự kiện đến màn hình. Bản chạy dùng
+hàm kiểm tra trạng thái, phân nhánh phương thức hoặc ưu đãi và ghi
+thông báo để giao diện đọc định kỳ \cite{supplement}.

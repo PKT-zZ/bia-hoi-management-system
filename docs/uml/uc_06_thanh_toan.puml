@@ -1,0 +1,27 @@
+@startuml
+skinparam defaultFontName Arial
+skinparam shadowing false
+left to right direction
+actor "Khách / Phục vụ" as Requester
+actor "Thu ngân" as Cashier
+rectangle "Hóa đơn và thanh toán" {
+  usecase "Chốt hoặc lập lại hóa đơn\nNV13" as Close
+  usecase "Áp mã khuyến mãi" as Promo
+  usecase "Xác nhận đã thu\nNV14" as Pay
+  usecase "Tải biên lai PDF" as PDF
+}
+Requester -- Close
+Requester -- PDF
+Cashier -- Close
+Cashier -- Promo
+Cashier -- Pay
+Cashier -- PDF
+note right of Pay
+  Tiền điều kiện: hóa đơn PENDING,
+  đơn BILL_REQUESTED và có ca đã nhận.
+end note
+note right of PDF
+  Hóa đơn chờ thu hoặc đã thu.
+  Khách chỉ xem hóa đơn của mình.
+end note
+@enduml

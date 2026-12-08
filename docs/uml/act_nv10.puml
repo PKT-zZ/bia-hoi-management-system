@@ -1,0 +1,29 @@
+@startuml
+skinparam defaultFontName Arial
+skinparam shadowing false
+title NV10: Hủy món theo trạng thái và quyền
+|Khách / Phục vụ|
+start
+:Gửi dòng món và lý do hủy;
+|Hệ thống|
+if (Sai quyền trên đơn hoặc đơn đã thu / đóng?) then (Có)
+  :Từ chối;
+  stop
+endif
+if (ORDERED?) then (Có)
+  :Hoàn định lượng đã trừ;
+elseif (UNAVAILABLE?) then (Có)
+  :Giữ nguyên tồn đã giải phóng khi báo hết;
+elseif (PREPARING, READY hoặc SERVED?) then (Có)
+  |Quản lý / Chủ quán|
+  :Duyệt ngoại lệ;
+  |Hệ thống|
+  :Kiểm tra lại quyền và giữ nguyên kho;
+else (Đã hủy)
+  :Từ chối hủy lại;
+  stop
+endif
+:Đánh dấu CANCELLED, ghi lý do và người xử lý;
+:Vô hiệu hóa lần chốt cũ nếu còn chờ thu;
+stop
+@enduml

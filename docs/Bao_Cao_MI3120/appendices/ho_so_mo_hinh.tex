@@ -1,0 +1,206 @@
+\ReportAppendix{Hồ sơ mô hình và dữ liệu}\label{app:ho-so}
+
+\subsection{Đối chiếu nghiệp vụ với mã nguồn}
+
+Mỗi mã từ NV01 đến NV17 có một sơ đồ hoạt động mang tên \code{act_nvNN.png}, với \code{NN} là số nghiệp vụ. Các tệp nằm trong thư mục \code{diagrams/} ở gốc dự án. Thư mục này còn có sơ đồ đặt bàn, bảy hình Use Case, chín hình tuần tự,
+các sơ đồ lớp và vòng đời, cùng bảy ảnh giao diện. Danh mục nguồn và lệnh
+xuất ảnh nằm trong \path|docs/uml/README.md|.
+
+\TableRef{tab:tra-cuu-nv} ghi các điểm vào cần xem khi đối chiếu quy trình với ứng dụng. Các đường dẫn trong bảng có tiền tố \code{/api/}. Ký hiệu \code{:id} đại diện cho mã của đối tượng xuất hiện ngay trước nó trong đường dẫn.
+
+\begingroup
+\small\singlespacing
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}P{.09\linewidth}P{.35\linewidth}P{.51\linewidth}@{}}
+  \caption{Tra cứu 17 nghiệp vụ BT01}\label{tab:tra-cuu-nv}\\
+  \toprule
+  \textbf{Mã} & \textbf{Công việc} & \textbf{Điểm vào chính} \\
+  \midrule
+  \endfirsthead
+  \toprule
+  \textbf{Mã} & \textbf{Công việc} & \textbf{Điểm vào chính} \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endlastfoot
+  NV01 & Mở ca, nhận ca và phân bàn. &
+    \code{POST shifts}, \code{POST shifts/:id/check-in}, \code{PATCH tables/:id/assign}. \\
+  NV02 & Đặt bàn hoặc nhận khách tại quán. &
+    \code{POST reservations}, \code{POST tables/:id/seat}. \\
+  NV03 & Xem thực đơn và tư vấn món. &
+    \code{GET menu}. \\
+  NV04 & Gửi lượt gọi đầu tiên. &
+    \code{POST orders/:id/items}. Dòng món vào trạm đã cấu hình và hệ thống trừ kho theo định mức. \\
+  NV05 & Nhận và báo xong món ở Bếp hoặc Quầy bia. &
+    \code{GET kds/items}. Bếp cập nhật qua \code{POST order-items/:id/prepare} hoặc \code{POST order-items/:id/ready}. \\
+  NV06 & Báo hết món và chọn món thay thế. &
+    \code{POST order-items/:id/out-of-stock}, \code{POST order-items/:id/substitute}. \\
+  NV07 & Xác nhận đã mang món lên bàn. &
+    \code{POST order-items/:id/serve}. \\
+  NV08 & Gửi và xử lý yêu cầu hỗ trợ tại bàn. &
+    \code{POST tables/:id/calls}, \code{POST table-calls/:id/resolve}. \\
+  NV09 & Gọi thêm món trong một lượt mới. &
+    \code{POST orders/:id/items}. Món được ghi vào đơn của bàn với số lượt mới. \\
+  NV10 & Sửa, hủy hoặc đổi món theo trạng thái và quyền. &
+    \code{PATCH order-items/:id}, \code{POST order-items/:id/cancel}, \code{POST order-items/:id/substitute}. \\
+  NV11 & Ghi nhận sự cố và quyết định khoản bù trừ. &
+    \code{POST issues}, \code{POST issues/:id/resolve}. \\
+  NV12 & Xếp thứ tự phục vụ giữa các bàn. &
+    \code{GET orders}. Danh sách được xếp theo \code{priority_score}. \\
+  NV13 & Kiểm tra món còn vướng, lập hóa đơn chờ thu. &
+    \code{POST orders/:id/request-bill}. \\
+  NV14 & Áp ưu đãi, xác nhận thu và xuất biên lai. &
+    \code{POST invoices/:id/apply-promo}, \code{POST invoices/:id/pay}, \code{GET invoices/:id/pdf}. \\
+  NV15 & Đóng phiên phục vụ và chuyển bàn sang chờ dọn. &
+    \code{POST tables/:id/finish-service}. \\
+  NV16 & Xác nhận dọn xong để bàn về trạng thái trống. &
+    \code{POST tables/:id/mark-clean}. \\
+  NV17 & Đối soát tiền và lưu biên bản giao ca. &
+    \code{GET shifts/handover-preview}, \code{POST shifts/handover}. \\
+\end{longtable}
+\endgroup
+
+\noindent Các luồng có ảnh hưởng đến tồn kho, hóa đơn và ca có các điểm
+kiểm chứng sau.
+
+\begin{ReportTableHere}
+\caption{Truy vết các nghiệp vụ trọng tâm đến thiết kế và kiểm thử}\label{tab:truy-vet}
+\begin{tabularx}{\linewidth}{@{}P{.22\linewidth}LP{.28\linewidth}@{}}
+\toprule
+Yêu cầu & Mô hình và mô-đun & Bài kiểm thử trong \code{test_system.py} \\
+\midrule
+NV01, NV17: Đối soát ca & \FigureRef{fig:seq-giao-ca}, \path|tables_shifts.py| và \path|shift_service.py| & Bài 04 và 07, tách tiền theo ca \\
+NV02: Đúng bàn, đúng khách & \path|seq_02_dat_ban_don_khach.png|, \path|tables_shifts.py| & Bài 06 và 09, quyền, cạnh tranh nhận bàn và hai phiên liên tiếp \\
+UC04, NV09: Lượt và định lượng & \FigureRef{fig:seq-goi}, \path|order_service.py| và \path|inventory_service.py| & Bài 04, 05 và 08, gọi thêm và hoàn tác kho \\
+UC10: Hủy theo quyền & \FigureRef{fig:act-che-bien}, \path|order_service.py| & Bài 04, 05 và 08, hủy muộn và hoàn kho \\
+NV13, UC14: Thu theo lần chốt & \FigureRef{fig:seq-thu}, \FigureRef{fig:state-hoa-don}, \path|billing_service.py| & Bài 04 và 05, lập lại và chống thu lặp \\
+\bottomrule
+\end{tabularx}
+\end{ReportTableHere}
+
+\subsection{Ánh xạ lớp ORM và khóa ngoại}
+
+\TableRef{tab:orm-khoa-ngoai} liệt kê các bảng trong \code{webapp/app/models/}. Mỗi bảng dùng \code{id} kiểu \code{INTEGER} làm khóa chính. Các liên kết được ghi dưới dạng cột và đích tham chiếu. Dấu sao đánh dấu khóa ngoại cho phép \code{NULL}. Khóa ngoại \code{invoices.order_id} còn có ràng buộc duy nhất, nên mỗi đơn có tối đa một hóa đơn.
+
+\begingroup
+\small\singlespacing
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}P{.23\linewidth}P{.25\linewidth}P{.47\linewidth}@{}}
+  \caption{Lớp ORM, bảng lưu trữ và các khóa ngoại đã khai báo}\label{tab:orm-khoa-ngoai}\\
+  \toprule
+  \textbf{Lớp ORM} & \textbf{Bảng} & \textbf{Cột và đích tham chiếu} \\
+  \midrule
+  \endfirsthead
+  \toprule
+  \textbf{Lớp ORM} & \textbf{Bảng} & \textbf{Cột và đích tham chiếu} \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endlastfoot
+  \code{User} & \code{users} & Không có. \\
+  \code{AuditLog} & \code{audit_logs} & \code{actor_id}* $\to$ \code{users.id}. \\
+  \code{Zone} & \code{zones} & Không có. \\
+  \code{DiningTable} & \code{dining_tables} &
+    \code{zone_id} $\to$ \code{zones.id}\newline
+    \code{assigned_waiter_id}* $\to$ \code{users.id}. \\
+  \code{Reservation} & \code{reservations} &
+    \code{table_id} $\to$ \code{dining_tables.id}\newline
+    \code{customer_id}* $\to$ \code{users.id}. \\
+  \code{Shift} & \code{shifts} & \code{staff_id}* $\to$ \code{users.id}. \\
+  \code{ShiftHandover} & \code{shift_handovers} &
+    \code{shift_id} $\to$ \code{shifts.id}\newline
+    \code{from_user_id}* $\to$ \code{users.id}. \\
+  \code{Category} & \code{categories} & Không có. \\
+  \code{MenuItem} & \code{menu_items} & \code{category_id} $\to$ \code{categories.id}. \\
+  \code{Ingredient} & \code{ingredients} & Không có. \\
+  \code{RecipeItem} & \code{recipe_items} &
+    \code{menu_item_id} $\to$ \code{menu_items.id}\newline
+    \code{ingredient_id} $\to$ \code{ingredients.id}. \\
+  \code{StockTransaction} & \code{stock_transactions} &
+    \code{ingredient_id} $\to$ \code{ingredients.id}. \\
+  \code{Promotion} & \code{promotions} & Không có. \\
+  \code{Order} & \code{orders} &
+    \code{table_id} $\to$ \code{dining_tables.id}\newline
+    \code{waiter_id}* $\to$ \code{users.id}\newline
+    \code{customer_id}* $\to$ \code{users.id}. \\
+  \code{OrderItem} & \code{order_items} &
+    \code{order_id} $\to$ \code{orders.id}\newline
+    \code{menu_item_id} $\to$ \code{menu_items.id}. \\
+  \code{TableCall} & \code{table_calls} & \code{table_id} $\to$ \code{dining_tables.id}. \\
+  \code{IssueReport} & \code{issue_reports} &
+    \code{order_id} $\to$ \code{orders.id}\newline
+    \code{table_id} $\to$ \code{dining_tables.id}. \\
+  \code{Invoice} & \code{invoices} &
+    \code{order_id} $\to$ \code{orders.id}\newline
+    \code{table_id} $\to$ \code{dining_tables.id}\newline
+    \code{customer_id}* $\to$ \code{users.id}. \\
+  \code{Payment} & \code{payments} &
+    \code{invoice_id} $\to$ \code{invoices.id}\newline
+    \code{cashier_id}* $\to$ \code{users.id}. \\
+  \code{Notification} & \code{notifications} & Không có. \\
+\end{longtable}
+\endgroup
+
+Cột \code{target_user_id} của bảng \code{notifications} dùng để chọn người nhận. Hóa đơn giữ mã ưu đãi dưới dạng chuỗi. Bản ghi thanh toán và nhật ký giữ tên hiển thị tại thời điểm xử lý. Bảng trên chỉ ghi các quan hệ có ràng buộc khóa ngoại trong ORM.
+
+\subsection{Từ điển dữ liệu nghiệp vụ}
+
+\TableRef{tab:du-lieu-nghiep-vu} giải thích các cột thường dùng khi đọc sơ đồ và đối chiếu kết quả kiểm thử. Tiền tính bằng đồng Việt Nam. Các lượng nguyên liệu dùng quy ước tại cột \code{ingredients.unit}.
+
+\begingroup
+\small\singlespacing
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}P{.26\linewidth}P{.69\linewidth}@{}}
+  \caption{Thuộc tính nghiệp vụ tiêu biểu của 20 bảng}\label{tab:du-lieu-nghiep-vu}\\
+  \toprule
+  \textbf{Bảng} & \textbf{Dữ liệu chính và ý nghĩa} \\
+  \midrule
+  \endfirsthead
+  \toprule
+  \textbf{Bảng} & \textbf{Dữ liệu chính và ý nghĩa} \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endlastfoot
+  \code{users} &
+    \code{username} là tên đăng nhập duy nhất. \code{role} lưu vai trò và \code{is_active} cho biết tài khoản đang hoạt động. \\
+  \code{audit_logs} &
+    \code{action} là mã sự kiện. \code{target_type} và \code{target_id} chỉ đối tượng bị tác động, còn \code{detail} mô tả thao tác. \\
+  \code{zones} &
+    \code{name} là tên khu vực duy nhất. \code{floor} ghi tầng hoặc vị trí phục vụ. \\
+  \code{dining_tables} &
+    \code{code} định danh bàn trên sơ đồ. \code{capacity} là số chỗ tối đa, \code{status} là trạng thái phục vụ hiện tại. \\
+  \code{reservations} &
+    \code{reserved_time} là giờ khách hẹn đến. \code{guest_count} giúp chuẩn bị chỗ ngồi, \code{status} theo dõi phiếu đặt. \\
+  \code{shifts} &
+    \code{shift_date} và \code{time_range} mô tả lịch, \code{opening_cash} là số tiền đầu ca. \\
+  \code{shift_handovers} &
+    \code{expected_cash} và \code{actual_cash} là tiền dự kiến và tiền đếm được. \code{unpaid_invoices_count} ghi số hóa đơn còn chờ thu lúc giao ca. \\
+  \code{categories} &
+    \code{name} nhận diện nhóm món và \code{sort_order} điều khiển thứ tự trên thực đơn. \\
+  \code{menu_items} &
+    \code{station} chỉ nơi chế biến. \code{price} là giá bán hiện tại, \code{cost_price} là giá vốn ước tính và \code{is_available} cho biết món có thể được gọi. \\
+  \code{ingredients} &
+    \code{stock_qty} là lượng đang có theo \code{unit}. \code{min_threshold} là ngưỡng cảnh báo. \\
+  \code{recipe_items} &
+    \code{quantity_needed} là lượng nguyên liệu cần cho một đơn vị món. \\
+  \code{stock_transactions} &
+    \code{tx_type} chỉ loại giao dịch kho. \code{delta_qty} lưu lượng thay đổi có dấu, dương khi tăng và âm khi giảm. \\
+  \code{promotions} &
+    \code{code} là mã duy nhất. \code{discount_type}, \code{discount_value} và \code{min_order_amount} xác định cách tính và điều kiện áp dụng. \\
+  \code{orders} &
+    \code{current_round} lưu số lượt hiện tại. \code{status} phân biệt đơn còn mở, chờ thu, đã thu hoặc đã đóng. \\
+  \code{order_items} &
+    \code{round_no} ghi lượt gọi. \code{unit_price} và \code{station} giữ giá bán và trạm tại lúc gọi, còn \code{status} ghi tiến độ. \\
+  \code{table_calls} &
+    \code{call_type} mô tả việc khách cần. \code{resolved_at} ghi thời điểm hoàn tất hỗ trợ. \\
+  \code{issue_reports} &
+    \code{severity} ghi mức độ sự cố. \code{resolution_action} ghi cách xử lý, \code{discount_compensation} lưu khoản bù trừ được duyệt. \\
+  \code{invoices} &
+    \code{invoice_code} là mã duy nhất. \code{subtotal}, \code{discount_amount} và \code{total_amount} lần lượt là tạm tính, giảm trừ và số phải trả. \\
+  \code{payments} &
+    \code{method} và \code{amount} ghi phương thức và số đã thu. \code{transaction_ref} lưu thông tin tham chiếu nếu có. \\
+  \code{notifications} &
+    \code{target_role} xác định nhóm nhận. \code{message} là nội dung và \code{is_read} là trạng thái đọc. \\
+\end{longtable}
+\endgroup

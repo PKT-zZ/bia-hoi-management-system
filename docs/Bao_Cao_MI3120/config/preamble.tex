@@ -1,0 +1,190 @@
+% Kế thừa có chọn lọc quy cách report/format.tex của báo cáo OOP cuối.
+\usepackage[margin=2.54cm,headheight=15pt]{geometry}
+\usepackage{fontspec}
+\IfFontExistsTF{Times New Roman}
+  {\setmainfont{Times New Roman}}
+  {\setmainfont{TeX Gyre Termes}}
+\IfFontExistsTF{Consolas}
+  {\setmonofont{Consolas}[Scale=MatchLowercase]}
+  {\setmonofont{Latin Modern Mono}[Scale=MatchLowercase]}
+\usepackage{setspace}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\graphicspath{{figures/}{../../diagrams/}}
+\usepackage{booktabs,tabularx,longtable}
+\usepackage{pdflscape}
+\usepackage{xcolor}
+\usepackage{fvextra,needspace}
+\usepackage{tikz}
+\usetikzlibrary{calc}
+\usepackage{pgfornament}
+\usepackage{xurl}
+\usepackage[hidelinks,unicode]{hyperref}
+\hypersetup{pdftitle={\ReportTitle},pdfsubject={Báo cáo bài tập lớn \CourseCode},
+  pdfauthor={},pdfcreator={},pdfproducer={},bookmarksnumbered=true}
+
+\onehalfspacing
+\setlength{\parindent}{1.27cm}
+\setlength{\parskip}{0pt}
+\emergencystretch=1.5em
+\widowpenalty=10000
+\clubpenalty=10000
+\displaywidowpenalty=10000
+\raggedbottom
+\setcounter{tocdepth}{2}
+\setcounter{secnumdepth}{3}
+\renewcommand{\contentsname}{MỤC LỤC}
+\renewcommand{\figurename}{Hình}
+\renewcommand{\tablename}{Bảng}
+\renewcommand{\listfigurename}{Danh mục hình}
+\renewcommand{\listtablename}{Danh mục bảng}
+\renewcommand{\refname}{Tài liệu tham khảo}
+
+\makeatletter
+% Giữ số trang góc phải phía trên như PDF OOP; không lặp tên đề tài.
+\newcommand{\ps@report}{%
+  \let\@oddfoot\@empty \let\@evenfoot\@empty
+  \def\@oddhead{\hfill\normalfont\thepage}%
+  \let\@evenhead\@oddhead
+}
+\pagestyle{report}
+% Trong lớp article: section là chương, subsection là mục 1.1.
+\newcommand{\ReportSectionPrefix}{Chương }
+\renewcommand{\@seccntformat}[1]{%
+  \ifcsname report@prefix@#1\endcsname\csname report@prefix@#1\endcsname\fi
+  \csname the#1\endcsname
+  \ifcsname report@prefix@#1\endcsname.\enspace\else\quad\fi
+}
+\let\report@prefix@section\ReportSectionPrefix
+\renewcommand{\section}{\@startsection{section}{1}{\z@}%
+  {14pt plus 3pt minus 2pt}{5pt plus 1pt}%
+  {\normalfont\fontsize{16}{20}\selectfont\bfseries\raggedright}}
+\renewcommand{\subsection}{\@startsection{subsection}{2}{\z@}%
+  {10pt plus 2pt minus 1pt}{3pt plus 1pt}%
+  {\normalfont\fontsize{14}{17}\selectfont\bfseries\raggedright}}
+\renewcommand{\subsubsection}{\@startsection{subsubsection}{3}{\z@}%
+  {8pt plus 2pt minus 1pt}{2pt plus 1pt}%
+  {\normalfont\normalsize\bfseries\raggedright}}
+\renewcommand{\tableofcontents}{%
+  \section*{\centering\contentsname}%
+  \begingroup\singlespacing\small
+    \renewcommand{\@pnumwidth}{2.5em}%
+    \renewcommand{\@tocrmarg}{3.5em}%
+    \@starttoc{toc}%
+  \endgroup
+}
+\renewcommand{\l@section}[2]{%
+  \addpenalty\@secpenalty\addvspace{3pt plus 1pt}%
+  \@dottedtocline{1}{0em}{1.85em}{\bfseries #1}{\bfseries #2}%
+}
+\renewcommand{\l@subsection}{\@dottedtocline{2}{1.85em}{2.7em}}
+\newcommand{\l@reportappendix}[2]{%
+  \addpenalty\@secpenalty\addvspace{3pt plus 1pt}%
+  \@dottedtocline{1}{0em}{5.6em}{\bfseries #1}{\bfseries #2}%
+}
+\newcommand{\toclevel@reportappendix}{1}
+% Số đậm và tên nghiêng, xuống dòng như chú thích của báo cáo OOP.
+\renewcommand{\@makecaption}[2]{%
+  \vskip\abovecaptionskip
+  \noindent\parbox[t]{\linewidth}{\small\singlespacing\raggedright
+    \textbf{#1}\par\textit{#2}\par}\par
+  \vskip\belowcaptionskip
+}
+\renewcommand{\LT@makecaption}[3]{%
+  \LT@mcol\LT@cols l{\hbox to\z@{%
+    \parbox[t]{\LTcapwidth}{\small\singlespacing\raggedright
+      #1{\textbf{#2}\par}\textit{#3}\par\medskip}\hss}}%
+}
+\newenvironment{ReportTableHere}{%
+  \par\medskip\Needspace{7\baselineskip}\noindent
+  \begin{minipage}{\linewidth}\def\@captype{table}\small\singlespacing
+}{\end{minipage}\par\medskip}
+\newenvironment{ReportFigureHere}{%
+  \par\medskip\noindent\begin{minipage}{\linewidth}\def\@captype{figure}
+}{\end{minipage}\par\medskip}
+\newcommand{\ReportListOfFigures}{%
+  \ReportSection{\listfigurename}%
+  {\small\singlespacing\@starttoc{lof}}\clearpage}
+\newcommand{\ReportListOfTables}{%
+  \ReportSection{\listtablename}%
+  {\small\singlespacing\@starttoc{lot}}\clearpage}
+\makeatother
+
+\setlength{\abovecaptionskip}{0pt}
+\setlength{\belowcaptionskip}{7pt}
+\setlength{\LTcapwidth}{\textwidth}
+\setlength{\LTleft}{0pt}
+\setlength{\LTright}{0pt plus 1fill}
+\renewcommand{\arraystretch}{1.18}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcommand{\EmptyCell}{\rule{0pt}{2.5ex}}
+% Xuất hết hình và bảng đang chờ của chương trước rồi mới mở chương tiếp theo.
+\newcommand{\ReportChapter}[1]{\clearpage\section{#1}}
+\newcommand{\ReportSection}[1]{%
+  \par\Needspace{6\baselineskip}\section*{#1}%
+  \phantomsection\addcontentsline{toc}{section}{#1}}
+\newcommand{\ReportAppendix}[1]{%
+  \clearpage\refstepcounter{section}%
+  \section*{Phụ lục \thesection. #1}%
+  \addcontentsline{toc}{reportappendix}{\protect\numberline{Phụ lục \thesection}#1}}
+\newcommand{\ChapterRef}[1]{Chương~\ref{#1}}
+\newcommand{\SectionRef}[1]{Mục~\ref{#1}}
+\newcommand{\FigureRef}[1]{Hình~\ref{#1}}
+\newcommand{\TableRef}[1]{Bảng~\ref{#1}}
+\newcommand{\EquationRef}[1]{Công thức~\eqref{#1}}
+\newcommand{\ReportTechnicalText}{\XeTeXgenerateactualtext=1\relax}
+\newcommand{\code}[1]{\texttt{\ReportTechnicalText\detokenize{#1}}}
+
+% Khối mã/mã giả không dùng float hay minipage: ngắt qua trang được.
+% fvextra giữ Unicode, bẻ dòng dài; không cần Python hoặc shell-escape.
+\fvset{fontfamily=tt,fontsize=\fontsize{9.5}{11.5}\selectfont,
+  formatcom=\ReportTechnicalText,baselinestretch=1,tabsize=4,
+  breaklines=true,breakanywhere=true,breakautoindent=true,breakindent=1.5em,
+  breaksymbolleft={},numbers=left,xleftmargin=1.7em,numbersep=6pt,
+  listparameters={\setlength{\topsep}{4pt}\setlength{\partopsep}{0pt}}}
+\renewcommand{\theFancyVerbLine}{\scriptsize\arabic{FancyVerbLine}}
+\newcounter{reportcode}
+\newcounter{reportalgorithm}
+\newcommand{\ReportBlockHeading}[4]{%
+  \par\Needspace{5\baselineskip}\refstepcounter{#1}\label{#4}%
+  {\small\singlespacing\raggedright\noindent\textbf{#2}\par\nopagebreak
+   \noindent\textit{#3}\par}\nopagebreak}
+\newenvironment{ReportCode}[3][]{%
+  \VerbatimEnvironment
+  \ReportBlockHeading{reportcode}{Mã nguồn \thereportcode}{#2}{#3}%
+  \begin{Verbatim}[firstnumber=1,#1]%
+}{\end{Verbatim}}
+\newcommand{\ReportCodeFile}[4][]{%
+  \ReportBlockHeading{reportcode}{Mã nguồn \thereportcode}{#2}{#3}%
+  \VerbatimInput[firstnumber=1,#1]{#4}}
+\newenvironment{ReportAlgorithm}[3][]{%
+  \VerbatimEnvironment
+  \ReportBlockHeading{reportalgorithm}{Thuật toán \thereportalgorithm}{#2}{#3}%
+  \begin{Verbatim}[firstnumber=1,commandchars=§«»,#1]%
+}{\end{Verbatim}}
+\newcommand{\CodeRef}[1]{Mã~nguồn~\ref{#1}}
+\newcommand{\AlgorithmRef}[1]{Thuật~toán~\ref{#1}}
+\DefineVerbatimEnvironment{ReportTerminal}{Verbatim}{numbers=none,xleftmargin=0pt}
+
+\newcommand{\ReportDiagram}[3]{%
+  \begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\linewidth,height=.50\textheight,keepaspectratio]{#1}%
+    \caption{#2}\label{#3}%
+  \end{figure}}
+
+\newcommand{\ReportBCE}[4]{%
+  \begin{tikzpicture}[
+    bce/.style={draw=black!60, rounded corners=2pt, fill=black!3, 
+      inner sep=5pt, text width=3.05cm, minimum height=2cm, align=left,
+      font=\small},
+    every path/.style={semithick}]
+    \node[bce] (actor) at (0,0) {\textbf{Tác nhân}\\#1};
+    \node[bce] (boundary) at (4,0) {\textbf{Giao diện}\\#2};
+    \node[bce] (control) at (8,0) {\textbf{Điều khiển}\\#3};
+    \node[bce] (entity) at (12,0) {\textbf{Dữ liệu}\\#4};
+    \draw[->] (actor) -- (boundary);
+    \draw[->] (boundary) -- (control);
+    \draw[->] (control) -- (entity);
+  \end{tikzpicture}}

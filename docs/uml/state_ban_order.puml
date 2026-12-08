@@ -1,0 +1,27 @@
+@startuml
+skinparam defaultFontName Arial
+skinparam shadowing false
+hide empty description
+title Vòng đời của bàn và đơn
+state "Bàn (DiningTable)" as Table {
+  [*] --> AVAILABLE
+  AVAILABLE --> RESERVED : đặt [hợp lệ]
+  RESERVED --> AVAILABLE : hủy phiếu
+  RESERVED --> OCCUPIED : nhận khách [phiếu hợp lệ]
+  AVAILABLE --> OCCUPIED : nhận khách vãng lai
+  OCCUPIED --> PAYING : chốt hóa đơn
+  PAYING --> OCCUPIED : thay đổi đơn [chưa thu]
+  PAYING --> CLEANING : kết thúc [đã thu]
+  OCCUPIED --> CLEANING : kết thúc [đơn trống hoặc đã hủy hết]
+  CLEANING --> AVAILABLE : báo dọn xong
+}
+state "Đơn (Order)" as Order {
+  [*] --> OPEN : nhận khách
+  OPEN --> BILL_REQUESTED : chốt [có món SERVED, còn lại CANCELLED]
+  BILL_REQUESTED --> OPEN : đổi dữ liệu ảnh hưởng đến hóa đơn
+  BILL_REQUESTED --> PAID : xác nhận thu [hóa đơn hợp lệ]
+  PAID --> CLOSED : kết thúc phục vụ
+  OPEN --> CLOSED : kết thúc [đơn trống hoặc đã hủy hết]
+  CLOSED --> [*]
+}
+@enduml

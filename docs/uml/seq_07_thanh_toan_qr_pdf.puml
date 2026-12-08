@@ -1,0 +1,28 @@
+@startuml
+skinparam defaultFontName Arial
+skinparam shadowing false
+title NV13 và NV14: Chốt và xác nhận thu tiền
+actor "Khách / Phục vụ" as Guest
+actor "Thu ngân" as Cashier
+boundary "Cổng khách / POS" as UI
+control "billing_service" as Bill
+entity "Order, Invoice, Payment" as Data
+Guest -> UI : Yêu cầu hóa đơn
+UI -> Bill : Lập hoặc lập lại
+Bill -> Data : Kiểm tra đơn, món đã giao và bồi hoàn
+alt Còn món chưa giao hoặc chờ xử lý
+  Bill --> UI : Từ chối lập hóa đơn
+else Chốt được
+  Bill -> Data : Lưu số tiền, PENDING; đơn BILL_REQUESTED
+  Bill --> UI : Hóa đơn chờ thu và dữ liệu VietQR mô phỏng
+end
+Cashier -> UI : Xác nhận đã nhận tiền
+UI -> Bill : Phương thức và tổng hiển thị
+Bill -> Data : Đọc lại lần chốt, đơn hiện hành, giao dịch đã có
+alt Đã thu, hết hiệu lực, lệch số tiền hoặc chưa nhận ca
+  Bill --> UI : Từ chối xác nhận
+else Hợp lệ
+  Bill -> Data : Lưu Payment và đánh dấu đơn, hóa đơn PAID
+  Bill --> UI : Đã thu; cho phép tải PDF theo quyền
+end
+@enduml

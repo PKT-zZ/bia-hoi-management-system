@@ -1,0 +1,24 @@
+\ReportAppendix{Tái lập bản trình diễn}\label{app:tai-lap}
+
+\subsection*{Khởi động}
+
+Từ thư mục gốc của dự án, chạy các lệnh sau trong PowerShell. Máy chủ lắng nghe ở cổng 8000. Sau khi khởi động, mở \url{http://127.0.0.1:8000} để vào trang đăng nhập.
+
+\begin{ReportTerminal}
+python -m pip install -r webapp/requirements.txt
+python webapp/run.py
+\end{ReportTerminal}
+
+Các lệnh trên dùng dữ liệu mặc định. Để có bàn B01, ca bia hai lít và các số tiền như \ChapterRef{chap:danh-gia}, tạo cơ sở dữ liệu riêng theo mục 1.2 trong kịch bản bảo vệ rồi khởi động ứng dụng trong cùng cửa sổ PowerShell. Kịch bản cũng chỉ cách chuẩn bị sáu phiên đăng nhập độc lập và lập lại dữ liệu trước khi diễn \cite{demo}.
+
+Biên lai tiếng Việt cần bộ Arial thường, đậm trên Windows hoặc
+DejaVu Sans thường, đậm trên Linux. Bản trình diễn được kiểm tra trên
+Windows. Máy chủ báo thiếu phông nếu không tìm thấy cặp phù hợp.
+
+\subsection*{Kiểm thử}
+
+Chạy bộ kiểm thử từ thư mục gốc. Bộ kiểm thử chuẩn tạo cơ sở dữ liệu tạm và khởi động máy chủ cục bộ. Kịch bản B01 trong tài liệu bảo vệ có thể được thực hiện riêng để đối chiếu hình ảnh KDS, số tiền trên biên lai và biên bản giao ca.
+
+\begin{ReportTerminal}
+python -B -m unittest discover -s webapp/tests -v
+\end{ReportTerminal}

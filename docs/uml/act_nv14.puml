@@ -1,0 +1,23 @@
+@startuml
+skinparam defaultFontName Arial
+skinparam shadowing false
+title NV14: Xác nhận thanh toán và biên lai
+|Thu ngân|
+start
+:Kiểm tra số phải thu và chọn phương thức;
+:Ghi số tiền khách đưa hoặc mã tham chiếu mô phỏng;
+:Xác nhận đã nhận tiền;
+|Hệ thống|
+if (Lần chốt còn hiệu lực, khớp đơn và có ca?) then (Có)
+  if (Tiền mặt và khách đưa thiếu?) then (Có)
+    :Yêu cầu kiểm tra lại tiền nhận;
+    stop
+  endif
+  :Tính tiền thừa nếu trả tiền mặt;
+  :Lưu Payment, đơn và hóa đơn PAID cùng giao dịch;
+  :Cho tải biên lai PDF theo quyền;
+else (Không)
+  :Từ chối thu và hiển thị lý do;
+endif
+stop
+@enduml

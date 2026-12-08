@@ -1,0 +1,41 @@
+@startuml
+skinparam defaultFontName Arial
+skinparam shadowing false
+left to right direction
+skinparam classAttributeIconSize 0
+hide empty members
+title Thiết kế lớp: Thực đơn và nguyên liệu
+class Category { 
+  name
+}
+class MenuItem {
+  station
+  price
+  cost_price
+  is_available
+}
+class RecipeItem {
+  quantity_needed
+}
+class Ingredient {
+  unit
+  stock_qty
+  min_threshold
+}
+class StockTransaction {
+  tx_type
+  delta_qty
+  created_at
+}
+class inventory_service <<module>> {
+  deduct_stock_for_menu_item()
+  restore_stock_for_menu_item()
+  adjust_ingredient_stock()
+}
+Category "1" -- "0..*" MenuItem
+MenuItem "1" *-- "0..*" RecipeItem
+RecipeItem "0..*" -- "1" Ingredient
+Ingredient "1" -- "0..*" StockTransaction
+inventory_service ..> RecipeItem : đọc định lượng
+inventory_service ..> StockTransaction : ghi biến động
+@enduml

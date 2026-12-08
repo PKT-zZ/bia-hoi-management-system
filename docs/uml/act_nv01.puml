@@ -1,0 +1,19 @@
+@startuml
+skinparam defaultFontName Arial
+skinparam shadowing false
+title NV01: Phân ca, phân bàn và nhận ca
+|Quản lý|
+start
+:Tạo ca SCHEDULED và phân bàn;
+|Phục vụ / Thu ngân|
+:Chọn Nhận ca;
+|Hệ thống|
+if (Ca đang hoạt động và đã có giờ nhận?) then (Có)
+  :Giữ nguyên thời điểm nhận ca;
+elseif (Ca đã đóng hoặc còn ca khác hoạt động?) then (Có)
+  :Từ chối và yêu cầu kiểm tra giao ca;
+else (Hợp lệ)
+  :Ghi thời điểm nhận và chuyển ACTIVE;
+endif
+stop
+@enduml

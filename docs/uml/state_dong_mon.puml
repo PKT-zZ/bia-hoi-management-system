@@ -1,0 +1,24 @@
+@startuml
+skinparam defaultFontName Arial
+skinparam shadowing false
+hide empty description
+title Vòng đời dòng món (OrderItem)
+[*] --> ORDERED : gửi lượt gọi / trừ định lượng
+ORDERED --> PREPARING : nhận làm
+ORDERED --> READY : báo xong ngay
+PREPARING --> READY : báo xong
+READY --> SERVED : xác nhận đã giao
+ORDERED --> UNAVAILABLE : báo hết / giải phóng tồn đã giữ
+PREPARING --> UNAVAILABLE : báo hết / giải phóng tồn đã giữ
+ORDERED --> CANCELLED : hủy / hoàn định lượng
+UNAVAILABLE --> CANCELLED : hủy hoặc thay món / giữ nguyên tồn
+PREPARING --> CANCELLED : duyệt ngoại lệ
+READY --> CANCELLED : duyệt ngoại lệ
+SERVED --> CANCELLED : duyệt ngoại lệ
+note right of CANCELLED
+  Mọi thao tác yêu cầu đơn còn mở hoặc chờ thu.
+  Duyệt ngoại lệ cần Chủ quán hoặc Quản lý.
+  Hủy ngoại lệ giữ nguyên lượng kho đã xuất.
+  Đổi món tạo một dòng mới ở ORDERED.
+end note
+@enduml

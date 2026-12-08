@@ -1,0 +1,49 @@
+\ReportChapter{Đánh giá qua kịch bản phục vụ}\label{chap:danh-gia}
+
+\subsection{Chuẩn bị dữ liệu}
+
+Nhóm chọn bàn B01 để kiểm tra các màn hình có dùng nhất quán một đơn
+hàng hay không. Bộ dữ liệu riêng cho buổi diễn được tạo trên tệp SQLite
+tạm theo hướng dẫn trong \path|docs/Kich_Ban_Demo_Bao_Ve.md|. Trước khi
+nhận khách, kho có 185 lít bia. Mỗi ca bia trong kịch bản dùng 2 lít.
+Khách đặt bàn trước để người phục vụ có thể gắn đúng tài khoản khách
+khi mở đơn. Lượt kiểm chứng dùng các màn hình của sáu vai trò trên
+Edge và một cơ sở dữ liệu B01 mới.
+
+\subsection{Đối chiếu kết quả}
+
+Quản lý phân bàn, phục vụ nhận khách và gửi lượt đầu. Hai ca bia và đĩa
+lạc xuất hiện ở trạm quầy, còn bò và mực sang trạm bếp. Sau khi bếp nhận
+làm mực, khách gọi thêm một ca bia từ màn hình của mình. Màn hình phục vụ không hiển thị nút hủy cho món mực đang làm.
+Kiểm thử API xác nhận yêu cầu hủy này trả HTTP 403. Khi quản lý duyệt, hệ
+thống ghi lý do và người duyệt vào nhật ký. Dòng mực được loại khỏi hóa
+đơn, còn lượng mực đã xuất vẫn được ghi nhận.
+
+\begin{ReportTableHere}
+  \caption{Các mốc đối chiếu trên bàn B01}\label{tab:ket-qua-b01}
+  \begin{tabularx}{\linewidth}{@{}P{0.27\linewidth}L@{}}
+    \toprule
+    Mốc nghiệp vụ & Giá trị đối chiếu \\
+    \midrule
+    Gọi món lượt 1 & Bốn dòng món vào đúng trạm. Tồn bia giảm từ 185 xuống 181 lít. \\
+    Gọi thêm lượt 2 & Đơn của B01 có thêm một ca bia. Tồn bia còn 179 lít. \\
+    Duyệt hủy món & Phục vụ nhận HTTP 403. Quản lý hủy được món, có bản ghi \code{NV10_CANCEL_OVERRIDE}. \\
+    Chốt hóa đơn & Tạm tính 325.000~đ. Mã \code{BIAHOI10} giảm 32.500~đ, còn 292.500~đ. \\
+    Thu tiền và dọn bàn & Biên lai A5 có tiếng Việt. Hóa đơn đã thu, đơn đã đóng và bàn trở về trạng thái trống. \\
+    Bàn giao ca & Biên bản được lưu. Két lý thuyết là 1.500.000~đ và VietQR của ca là 292.500~đ. \\
+    \bottomrule
+  \end{tabularx}
+\end{ReportTableHere}
+
+Chủ quán có thể kiểm tra hai dòng xuất bia với lượng 4 lít và 2 lít,
+đối chiếu với ba ca còn trên hóa đơn. Ca mẫu đã bàn giao trong bước
+chuẩn bị. Các khoản thu mẫu của ca đó nằm ngoài cửa sổ đối soát của ca B01.
+
+\subsection{Phạm vi đánh giá}
+
+Kịch bản đi qua hai lượt gọi món, hai trạm chế biến, nhật ký hủy, hóa
+đơn và tồn kho trên cùng một bàn. Số liệu đối chiếu phụ thuộc dữ liệu
+B01 được khởi tạo theo hướng dẫn. Báo cáo Chủ quán tính giá vốn ước tính
+từ giá vốn thực đơn hiện hành trên món của hóa đơn đã thu. Số liệu này
+dùng trong phân tích vận hành. Giá vốn lịch sử theo từng lần bán cần có
+dữ liệu giá vốn tại thời điểm giao dịch.

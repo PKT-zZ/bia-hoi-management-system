@@ -1,0 +1,21 @@
+@startuml
+skinparam defaultFontName Arial
+skinparam shadowing false
+title NV02: Tiếp nhận khách và mở phiên bàn
+|Phục vụ|
+start
+:Chọn bàn, nhập số khách;
+:Chọn phiếu nếu bàn đã đặt;
+|Hệ thống|
+if (Đã có phiên, quá sức chứa hoặc phiếu sai?) then (Có)
+  :Từ chối, giữ nguyên trạng thái bàn;
+  stop
+else (Không)
+  if (Có phiếu đặt?) then (Có)
+    :Chuyển phiếu CHECKED_IN;
+    :Lấy tài khoản trên phiếu nếu có;
+  endif
+  :Mở Order OPEN và chuyển bàn OCCUPIED;
+endif
+stop
+@enduml

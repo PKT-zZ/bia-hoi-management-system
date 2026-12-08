@@ -1,0 +1,20 @@
+@startuml
+skinparam defaultFontName Arial
+skinparam shadowing false
+title NV09: Gọi món bổ sung
+|Khách / Phục vụ|
+start
+:Gửi thêm món vào đơn hiện tại;
+|Hệ thống|
+if (Đúng quyền, đơn còn chỉnh sửa được và đủ kho?) then (Có)
+  :Trừ nguyên liệu, tăng số lượt và lưu dòng mới;
+  if (Đang có lần chốt chờ thu?) then (Có)
+    :Đánh dấu hóa đơn STALE;
+    :Chuyển đơn OPEN và bàn OCCUPIED;
+  endif
+  :Lưu toàn bộ thay đổi cùng giao dịch;
+else (Không)
+  :Trả lỗi, giữ nguyên lượt và hóa đơn;
+endif
+stop
+@enduml

@@ -1,0 +1,103 @@
+\ReportChapter{Cài đặt và kiểm thử}\label{chap:cai-dat}
+
+\subsection{Tổ chức chương trình}
+
+Ứng dụng chạy trên trình duyệt và lưu dữ liệu vào một tệp SQLite. FastAPI
+tiếp nhận yêu cầu, Pydantic kiểm tra dữ liệu gửi lên, còn SQLAlchemy ánh xạ
+các bảng và quản lý phiên làm việc với cơ sở dữ liệu. Mã JavaScript dùng
+chung nền giao diện cho sáu vai trò. Sau khi đăng nhập, người dùng được
+đưa đến màn hình phù hợp. Máy chủ kiểm tra vai trò trước khi xử lý và kiểm tra quyền trên bản ghi
+đối với đơn, phiếu đặt và hóa đơn của khách. Tài khoản có yêu cầu đổi
+mật khẩu lần đầu chỉ dùng được các API xác thực cần để đổi mật khẩu.
+
+\begin{ReportTableHere}
+  \caption{Các phần chính của ứng dụng}\label{tab:ma-nguon}
+  \begin{tabularx}{\linewidth}{@{}P{0.28\linewidth}L@{}}
+    \toprule
+    Vị trí trong \code{webapp} & Nhiệm vụ \\
+    \midrule
+    \path|app/static| & Hiển thị theo vai trò, nhận thao tác và gọi API. \\
+    \path|app/routers| và \path|app/schemas| &
+      Kiểm tra đầu vào, xác nhận quyền và chuyển yêu cầu đến phần xử lý nghiệp vụ. \\
+    \path|app/services| & Xử lý đơn món, tồn kho, thanh toán, tổng hợp tiền theo ca, thông báo và nhật ký. \\
+    \path|app/models| và \path|app/core/database.py| &
+      Khai báo các thực thể, tạo kết nối và lưu thay đổi vào SQLite. \\
+    \path|tests/test_system.py| & Kiểm tra API, quy tắc phân quyền và luồng phục vụ. \\
+    \bottomrule
+  \end{tabularx}
+\end{ReportTableHere}
+
+\subsection{Hiện thực luồng gọi món và phục vụ}
+
+Khi khách gọi thêm, chương trình giữ nguyên đơn của bàn và gắn số lượt mới
+cho từng dòng món. Dòng món lưu tên, giá bán và trạm chế biến tại thời
+điểm đặt. Nhờ đó, phiếu đang làm vẫn đọc được đúng nội dung đã gửi nếu
+quản lý sửa thực đơn sau đó. Dịch vụ đơn món cập nhật định lượng kho,
+tạo dòng món và ghi nhật ký trong cùng một lần lưu. Khi món chuyển sang
+\code{READY}, hệ thống ghi thông báo để phục vụ biết món nào cần bưng.
+
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[width=\linewidth,height=0.40\textheight,keepaspectratio]{ui_kds.png}
+  \caption{Quầy bia và bếp nhậu theo dõi hai danh sách phiếu chế biến}
+  \label{fig:giao-dien-kds}
+\end{figure}
+
+Trong \FigureRef{fig:giao-dien-kds}, mỗi phiếu cho biết bàn, lượt gọi,
+số lượng và trạng thái món. Nhân viên bếp hoặc quầy có thể nhận làm,
+báo sẵn sàng hoặc báo hết món trên phiếu tương ứng. Phiếu sẵn sàng vẫn
+hiện để nhân viên hai trạm biết món đang chờ phục vụ bưng lên.
+
+\subsection{Thanh toán và biên lai}
+
+Thu ngân lấy tạm tính từ các dòng đủ điều kiện, áp dụng giảm giá nếu có
+và xác nhận khoản thu. Với tiền mặt, hệ thống kiểm tra số tiền khách đưa
+và tính tiền trả lại. Với chuyển khoản mô phỏng, thu ngân kiểm tra số
+tiền, mã hóa đơn và ghi mã tham chiếu. Sau khi xác nhận, chương trình
+đối chiếu số tiền mà màn hình xác nhận, lưu giao dịch và chuyển hóa đơn sang \code{PAID}. Thu ngân có thể tải
+biên lai đã thu do ReportLab tạo ở khổ A5. Nhân viên phục vụ sau đó
+đóng và dọn bàn.
+
+\subsection{Kiểm thử chức năng}
+
+Bộ kiểm thử trong \path|webapp/tests/test_system.py| khởi động Uvicorn
+trên cổng loopback ngẫu nhiên và trao đổi HTTP bằng \code{urllib}.
+Mỗi lần chạy dùng một tệp SQLite tạm, tạo mới từ dữ liệu mẫu. Trên
+Windows với Python 3.12.16, bộ kiểm thử chạy đạt 9/9 phương thức.
+Mỗi hàng ở \TableRef{tab:kiem-thu} tương ứng một phương thức kiểm thử
+và có thể kiểm tra nhiều bước hoặc nhiều trường hợp đầu vào.
+Lệnh tái lập có trong Phụ lục~\ref{app:tai-lap}.
+
+\begin{ReportTableHere}
+  \caption{Kết quả kiểm thử hệ thống qua API}\label{tab:kiem-thu}
+  \begin{tabularx}{\linewidth}{@{}P{0.24\linewidth}LP{0.12\linewidth}@{}}
+    \toprule
+    Nhóm kiểm thử & Nội dung kiểm tra & Kết quả \\
+    \midrule
+    Khởi động &
+      Kiểm tra trạng thái máy chủ và các tệp HTML, CSS, JavaScript phục vụ giao diện. &
+      Đạt \\
+    Tài khoản &
+      Đăng ký, từ chối mật khẩu sai, đổi mật khẩu và khóa tài khoản. &
+      Đạt \\
+    Phân quyền &
+      Kiểm tra sáu vai trò, gồm yêu cầu thiếu xác thực và yêu cầu của tài khoản thiếu quyền. &
+      Đạt \\
+    Vận hành tại quán &
+      Đi qua các bước từ nhận ca đến bàn giao, có các nhánh hết món,
+      hủy món, bồi hoàn, thanh toán và tải biên lai PDF. &
+      Đạt \\
+    Hiệu lực hóa đơn & Chặn món READY, chốt lại sau gọi thêm hoặc bồi hoàn, chặn sửa sau khi thu và ghi đúng một giao dịch khi xác nhận đồng thời. & Đạt \\
+    Quyền trên bản ghi & Kiểm tra quyền nhận bàn, tra hóa đơn, khách vãng lai, giờ đặt, giới hạn sức chứa và hai yêu cầu nhận cùng một bàn. & Đạt \\
+    Đối soát hai ca & Kiểm tra tiền mặt, VietQR, thẻ và chặn chốt lặp. & Đạt \\
+    Kho và báo cáo & Hoàn tác lượt lỗi, hoàn kho một lần và loại đơn chưa thu khỏi báo cáo bán hàng. & Đạt \\
+    Phạm vi phiên bàn & Hai khách dùng cùng bàn qua hai phiên. Đơn đã đóng không trả yêu cầu hỗ trợ hoặc trạng thái bàn của phiên mới. & Đạt \\
+    \bottomrule
+  \end{tabularx}
+\end{ReportTableHere}
+
+Lượt tập dượt B01 trên Edge dùng sáu phiên đăng nhập độc lập và
+đi qua đặt bàn, phân ca, hai lượt gọi, giao món, duyệt hủy,
+áp mã, thu tiền, mở biên lai, dọn bàn và bàn giao. Các giá trị đối chiếu
+nằm ở chương sau. Phạm vi kiểm thử giới hạn ở ứng dụng cục bộ và
+giao dịch mô phỏng.

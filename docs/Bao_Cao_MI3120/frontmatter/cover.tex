@@ -1,0 +1,56 @@
+% Bố cục bìa theo mẫu báo cáo Tính toán song song.
+\hypersetup{pageanchor=false}
+\newgeometry{left=20mm,right=15mm,top=15mm,bottom=15mm}
+\thispagestyle{empty}
+\begingroup
+\setstretch{1}\setlength{\parindent}{0pt}
+\begin{tikzpicture}[remember picture,overlay]
+  \coordinate (topleft) at ($(current page.north west)+(20mm,-15mm)$);
+  \coordinate (bottomright) at ($(current page.south east)+(-15mm,15mm)$);
+  \draw[line width=1.5pt] (topleft) rectangle (bottomright);
+  \node[anchor=north west,xshift=2mm,yshift=-2mm] at (topleft)
+    {\pgfornament[width=1cm]{1}};
+  \node[anchor=north east,xshift=-2mm,yshift=-2mm] at (topleft -| bottomright)
+    {\pgfornament[width=1cm,symmetry=v]{1}};
+  \node[anchor=south west,xshift=2mm,yshift=2mm] at (topleft |- bottomright)
+    {\pgfornament[width=1cm,symmetry=h]{1}};
+  \node[anchor=south east,xshift=-2mm,yshift=2mm] at (bottomright)
+    {\pgfornament[width=1cm,symmetry=c]{1}};
+  \node[anchor=south] at ($(current page.south)+(0,17mm)$)
+    {\large\bfseries \SubmissionPlace, \SubmissionDate};
+\end{tikzpicture}
+\begin{center}
+  {\Large\bfseries \UniversityName\\}
+  {\Large\bfseries \FacultyName\\}
+  \vspace{0.2cm}\rule{3cm}{0.4pt}\par
+  \vspace{0.5cm}
+  \includegraphics[width=0.35\textwidth]{fami.png}\par
+  \vspace{0.5cm}
+  {\Large\bfseries BÁO CÁO BÀI TẬP LỚN\\}
+  {\large\bfseries HỌC PHẦN: \CourseName\ (\CourseCode)\\}
+  \vspace{0.5cm}
+  {\Large\bfseries ĐỀ TÀI:\\}
+  {\Large\bfseries \ReportTitleCover\\}
+  {\large \ReportSubtitle\par}
+  \vspace{1.25cm}
+  \begin{flushright}
+    \begin{minipage}{0.65\textwidth}
+      \normalsize
+      \textbf{Giảng viên hướng dẫn:}\\
+      \InstructorName\par
+      \newcommand{\ReportEmpty}{}
+      \ifx\ClassCode\ReportEmpty\else\smallskip\textbf{Mã lớp:} \ClassCode\par\fi
+      \ifx\GroupNumber\ReportEmpty\else\textbf{Nhóm:} \GroupNumber\par\fi
+      \ifx\ReportStudentRows\ReportEmpty\else
+        \vspace{0.3cm}\textbf{Sinh viên thực hiện:}\\[0.2cm]
+        \begin{tabular}{@{}l@{\hspace{0.4cm}}l@{}}
+          \ReportStudentRows
+        \end{tabular}
+      \fi
+    \end{minipage}
+  \end{flushright}
+\end{center}
+\par\endgroup
+\clearpage
+\restoregeometry
+\hypersetup{pageanchor=true}

@@ -1,0 +1,63 @@
+@startuml
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+hide empty members
+title Thiết kế lớp: Bàn, ca và bản ghi vận hành
+class Zone
+class DiningTable {
+  status
+  capacity
+}
+class Reservation {
+  reserved_time
+  guest_count
+  status
+}
+class User {
+  role
+  is_active
+}
+class TableCall {
+  status
+}
+class Shift {
+  checked_in_at
+  closed_at
+  opening_cash
+}
+class ShiftHandover {
+  expected_cash
+  actual_cash
+  qr_revenue
+}
+class Payment {
+  paid_at
+}
+class AuditLog {
+  action
+  target_type
+  target_id
+}
+class Notification {
+  target_role
+  target_user_id
+}
+class shift_service <<module>> {
+  active_shift()
+  shift_payment_totals()
+}
+Zone "1" -- "0..*" DiningTable
+DiningTable "1" -- "0..*" Reservation
+Reservation "0..*" -- "0..1" User : khách đặt
+DiningTable "1" -- "0..*" TableCall
+Shift "0..*" -- "0..1" User : nhân viên nhận ca
+Shift "1" -- "0..1" ShiftHandover : tối đa một lần chốt
+AuditLog "0..*" -- "0..1" User : người thao tác
+Notification ..> User : lọc người nhận
+shift_service ..> Shift
+shift_service ..> Payment : lọc thời điểm thu
+note bottom of ShiftHandover
+  FK xác định ca. Dịch vụ chặn chốt lặp.
+end note
+@enduml
